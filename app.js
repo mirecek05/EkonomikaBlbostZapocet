@@ -301,7 +301,10 @@ const openedHelp = new Set();
 const homeView = document.querySelector("#home-view");
 const practiceView = document.querySelector("#practice-view");
 const examView = document.querySelector("#exam-view");
+const studyView = document.querySelector("#study-view");
 const exerciseCards = document.querySelector("#exercise-cards");
+let studyTasks = [];
+let studyIndex = 0;
 
 function makeTask(exerciseIndex, taskIndex, isGenerated, key) {
   const task = banks[exerciseIndex][taskIndex].build(isGenerated);
@@ -325,7 +328,51 @@ function setView(view) {
   homeView.hidden = view !== "home";
   practiceView.hidden = view !== "practice";
   examView.hidden = view !== "exam";
+  studyView.hidden = view !== "study";
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function startStudy() {
+  let step = 0;
+  studyTasks = banks.flatMap((bank, exerciseIndex) =>
+    bank.map((_, taskIndex) => makeTask(exerciseIndex, taskIndex, false, `study-${step++}`))
+  );
+  studyIndex = 0;
+  renderStudy();
+  setView("study");
+}
+
+function renderStudy() {
+  const task = studyTasks[studyIndex];
+  const exercise = exerciseInfo[task.exerciseIndex];
+  const currentStep = studyIndex + 1;
+  document.querySelector("#study-title").textContent = task.title;
+  document.querySelector("#study-description").textContent = `Cvičení 0${task.exerciseIndex + 1} · ${exercise.title} — ${exercise.description}`;
+  document.querySelector("#study-progress-label").textContent = `KROK ${String(currentStep).padStart(2, "0")} / ${studyTasks.length}`;
+  document.querySelector("#study-progress-bar").style.width = `${currentStep / studyTasks.length * 100}%`;
+  document.querySelector("#study-outline-count").textContent = `${studyTasks.length} kroků`;
+
+  let step = 0;
+  document.querySelector("#study-nav").innerHTML = banks.map((bank, exerciseIndex) => `
+    <div class="study-nav-group">
+      <span class="study-nav-label">CVIČENÍ 0${exerciseIndex + 1}</span>
+      ${bank.map((item, taskIndex) => {
+        const index = step++;
+        const active = index === studyIndex;
+        const complete = checked.has(studyTasks[index].key);
+        return `<button type="button" class="${active ? "active" : ""} ${complete ? "complete" : ""}" data-study-index="${index}">
+          <span class="study-step-index">${complete ? "✓" : String(index + 1).padStart(2, "0")}</span>
+          <span>${escapeHtml(item.title)}</span>
+        </button>`;
+      }).join("")}
+    </div>`).join("");
+
+  document.querySelector("#study-content").innerHTML = `${taskMarkup(task, false, true)}
+    <div class="task-pagination study-pagination">
+      <button type="button" data-study-prev ${studyIndex === 0 ? "disabled" : ""}>← Předchozí krok</button>
+      <span>${currentStep} / ${studyTasks.length}</span>
+      <button type="button" data-study-next>${studyIndex === studyTasks.length - 1 ? "Dokončit průchod →" : "Další krok →"}</button>
+    </div>`;
 }
 
 function startExercise(index) {
@@ -371,7 +418,7 @@ function fieldMarkup(field, task, index, submitted = checked.has(task.key)) {
   } else {
     control = `<textarea data-answer="${index}" data-task-key="${task.key}" placeholder="Napiš odpověď vlastními slovy…">${escapeHtml(currentValue)}</textarea>`;
   }
-  return `<div class="answer-field ${stateClass}" data-field="${index}"><label>${escapeHtml(field.label)}</label>${control}<div class="field-feedback">${feedback}</div>${field.kind === "text" && submitted ? `<div class="field-feedback" style="display:block;color:#647167">Porovnej svou odpověď s postupem níže a sám/sama posuď, zda ji ovládáš.</div>` : ""}</div>`;
+  return `<div class="answer-field ${stateClass}" data-field="${index}"><label>${escapeHtml(field.label)}</label>${control}<div class="field-feedback">${feedback}</div>${field.kind === "text" && submitted ? `<div class="field-feedback self-check">Porovnej svou odpověď s postupem níže a sám/sama posuď, zda ji ovládáš.</div>` : ""}</div>`;
 }
 
 function escapeHtml(value) {
@@ -385,11 +432,11 @@ function numericMatch(value, field) {
   return Number.isFinite(actual) && Math.abs(actual - field.answer) <= field.tolerance;
 }
 
-function taskMarkup(task, inExam = false) {
+function taskMarkup(task, inExam = false, inStudy = false) {
   const isChecked = checked.has(task.key);
   const showSolution = openedHelp.has(task.key) || (explanationsOn && isChecked) || (inExam && examSubmitted);
   return `<article class="task-panel ${inExam ? "exam-task" : ""}" data-task-panel="${task.key}">
-    <div class="task-meta"><span class="task-tag">${task.tag}</span>${inExam ? `<span class="task-tag">CVIČENÍ 0${task.exerciseIndex + 1}</span>` : ""}</div>
+    <div class="task-meta"><span class="task-tag">${task.tag}</span>${inExam || inStudy ? `<span class="task-tag">CVIČENÍ 0${task.exerciseIndex + 1}</span>` : ""}</div>
     <h2>${escapeHtml(task.title)}</h2>
     <p class="task-intro">${escapeHtml(task.intro)}</p>
     <div class="field-list">${task.fields.map((field, index) => fieldMarkup(field, task, index, isChecked)).join("")}</div>
@@ -471,9 +518,15 @@ function updateToggle() {
   if (activeView === "exam" && examSubmitted) {
     document.querySelector("#exam-tasks").innerHTML = examTasks.map(task => taskMarkup(task, true)).join("");
   }
+  if (activeView === "study") renderStudy();
 }
 
 document.addEventListener("click", event => {
+  if (event.target.closest(".brand")) {
+    event.preventDefault();
+    return setView("home");
+  }
+
   const exerciseButton = event.target.closest("[data-exercise]");
   if (exerciseButton) return startExercise(Number(exerciseButton.dataset.exercise));
 
@@ -486,6 +539,22 @@ document.addEventListener("click", event => {
   if (event.target.closest("#continue-button")) {
     document.querySelector("#exercise-section").scrollIntoView({ behavior: "smooth" });
     return;
+  }
+  if (event.target.closest("#study-start") || event.target.closest("#study-start-hero")) return startStudy();
+  if (event.target.closest("#study-back")) return setView("home");
+  const studyNavButton = event.target.closest("[data-study-index]");
+  if (studyNavButton) {
+    studyIndex = Number(studyNavButton.dataset.studyIndex);
+    return renderStudy();
+  }
+  if (event.target.closest("[data-study-prev]")) {
+    studyIndex = Math.max(0, studyIndex - 1);
+    return renderStudy();
+  }
+  if (event.target.closest("[data-study-next]")) {
+    if (studyIndex === studyTasks.length - 1) return setView("home");
+    studyIndex++;
+    return renderStudy();
   }
   if (event.target.closest("#back-home")) return setView("home");
   if (event.target.closest("#exam-start")) return startExam();
@@ -503,13 +572,13 @@ document.addEventListener("click", event => {
   const checkButton = event.target.closest("[data-check]");
   if (checkButton) {
     checked.add(checkButton.dataset.check);
-    return renderPractice();
+    return activeView === "study" ? renderStudy() : renderPractice();
   }
   const helpButton = event.target.closest("[data-help]");
   if (helpButton) {
     const key = helpButton.dataset.help;
     openedHelp.has(key) ? openedHelp.delete(key) : openedHelp.add(key);
-    return renderPractice();
+    return activeView === "study" ? renderStudy() : renderPractice();
   }
   if (event.target.closest("#exam-submit")) return evaluateExam();
 });

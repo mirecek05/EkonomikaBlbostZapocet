@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="theme-color" content="#f5f6f2">
+    <meta name="theme-color" content="#0e1512">
     <title>Podniková ekonomie I — studijní trenažér</title>
     <link rel="stylesheet" href="styles.css">
   </head>
   <body>
     <header class="topbar">
-      <a class="brand" href="#" aria-label="Studijní trenažér – úvod">
+      <a class="brand" href="./index.html" aria-label="Návrat na hlavní stránku">
         <span class="brand-mark">PE</span>
         <span><strong>Studijní trenažér</strong><small>Podniková ekonomie I</small></span>
       </a>
@@ -20,7 +20,8 @@
           <span class="toggle-ui" aria-hidden="true"></span>
           <strong id="explain-state">ZAPNUTO</strong>
         </label>
-        <button id="exam-start" class="button button-dark" type="button">Cvičný zápočet <span aria-hidden="true">↗</span></button>
+        <button id="study-start" class="button button-accent" type="button">Učit se <span aria-hidden="true">→</span></button>
+        <button id="exam-start" class="button button-dark" type="button" aria-label="Spustit cvičný zápočet">Zápočet <span aria-hidden="true">↗</span></button>
       </div>
     </header>
 
@@ -31,7 +32,11 @@
             <p class="eyebrow"><span class="eyebrow-dot"></span> PROCVIČUJ. POCHOP. SPOČÍTEJ.</p>
             <h1>Ekonomika se<br><em>nejlíp učí praxí.</em></h1>
             <p class="hero-description">Řeš úlohy ze cvičení, zkoušej nové varianty s jinými čísly a projdi si postup, kdykoli ho potřebuješ.</p>
-            <button id="continue-button" class="button button-accent" type="button">Pustit se do toho <span aria-hidden="true">↓</span></button>
+            <div class="hero-actions">
+              <button id="study-start-hero" class="button button-accent" type="button">Učit se krok za krokem <span aria-hidden="true">→</span></button>
+              <button id="continue-button" class="button button-quiet" type="button">Vybrat cvičení <span aria-hidden="true">↓</span></button>
+            </div>
+            <div class="hero-highlights"><span>01 <b>Aktivní řešení</b></span><span>02 <b>Vysvětlené postupy</b></span><span>03 <b>Bez instalace</b></span></div>
           </div>
           <div class="hero-art" aria-hidden="true">
             <div class="art-card art-card-back"><span>náklady</span><b>FC + VC</b><i>01 / 05</i></div>
@@ -47,6 +52,31 @@
           </div>
           <div id="exercise-cards" class="exercise-grid"></div>
         </section>
+      </section>
+
+      <section id="study-view" class="study-view" hidden>
+        <div class="study-heading">
+          <button id="study-back" class="text-button" type="button">← Hlavní stránka</button>
+          <div class="study-title-row">
+            <div>
+              <p class="eyebrow">PRŮVODCE UČENÍM <span class="eyebrow-dot"></span></p>
+              <h1 id="study-title"></h1>
+              <p id="study-description" class="practice-description"></p>
+            </div>
+            <div class="study-progress-card">
+              <strong id="study-progress-label">KROK 1 / 12</strong>
+              <span class="progress-track"><i id="study-progress-bar"></i></span>
+              <small>V pořadí projdeme všechna připravená témata.</small>
+            </div>
+          </div>
+        </div>
+        <div class="study-layout">
+          <aside class="study-outline">
+            <div class="sidebar-title"><span>TVŮJ PRŮCHOD</span><span id="study-outline-count"></span></div>
+            <nav id="study-nav" class="study-nav" aria-label="Osnova režimu učení"></nav>
+          </aside>
+          <div id="study-content" class="task-content"></div>
+        </div>
       </section>
 
       <section id="practice-view" class="practice-view" hidden>
