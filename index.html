@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="cs">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f6f2">
+    <title>Podniková ekonomie I — studijní trenažér</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Studijní trenažér – úvod">
+        <span class="brand-mark">PE</span>
+        <span><strong>Studijní trenažér</strong><small>Podniková ekonomie I</small></span>
+      </a>
+      <div class="topbar-actions">
+        <label class="explain-toggle">
+          <span>Vysvětlování</span>
+          <input id="explain-toggle" type="checkbox" checked>
+          <span class="toggle-ui" aria-hidden="true"></span>
+          <strong id="explain-state">ZAPNUTO</strong>
+        </label>
+        <button id="exam-start" class="button button-dark" type="button">Cvičný zápočet <span aria-hidden="true">↗</span></button>
+      </div>
+    </header>
+
+    <main>
+      <section id="home-view">
+        <div class="hero">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-dot"></span> PROCVIČUJ. POCHOP. SPOČÍTEJ.</p>
+            <h1>Ekonomika se<br><em>nejlíp učí praxí.</em></h1>
+            <p class="hero-description">Řeš úlohy ze cvičení, zkoušej nové varianty s jinými čísly a projdi si postup, kdykoli ho potřebuješ.</p>
+            <button id="continue-button" class="button button-accent" type="button">Pustit se do toho <span aria-hidden="true">↓</span></button>
+          </div>
+          <div class="hero-art" aria-hidden="true">
+            <div class="art-card art-card-back"><span>náklady</span><b>FC + VC</b><i>01 / 05</i></div>
+            <div class="art-card art-card-front"><span class="art-label">BOD ZVRATU</span><div class="chart"><i></i><i></i><i></i><i></i><i></i><b></b></div><strong>Tržby = náklady</strong><small>Každý příklad je další krok.</small></div>
+            <span class="art-spark">✳</span>
+          </div>
+        </div>
+
+        <section class="exercise-section" id="exercise-section">
+          <div class="section-heading">
+            <div><p class="eyebrow">TVŮJ STUDIJNÍ PLÁN</p><h2>Vyber si cvičení</h2></div>
+            <p>5 témat <span>·</span> výpočty, třídění i otázky</p>
+          </div>
+          <div id="exercise-cards" class="exercise-grid"></div>
+        </section>
+      </section>
+
+      <section id="practice-view" class="practice-view" hidden>
+        <div class="practice-heading">
+          <button id="back-home" class="text-button" type="button">← Všechna cvičení</button>
+          <p class="eyebrow" id="practice-eyebrow"></p>
+          <h1 id="practice-title"></h1>
+          <p id="practice-description" class="practice-description"></p>
+        </div>
+        <div class="practice-layout">
+          <aside class="task-sidebar">
+            <div class="sidebar-title"><span>ÚLOHY</span><span id="task-count"></span></div>
+            <nav id="task-nav" class="task-nav" aria-label="Úlohy cvičení"></nav>
+            <div class="mode-switch">
+              <span>Verze úloh</span>
+              <div class="segmented">
+                <button id="source-mode" type="button" class="selected">Ze cvičení</button>
+                <button id="generated-mode" type="button">Nové příklady</button>
+              </div>
+              <small id="mode-note">Původní zadání podle podkladů.</small>
+            </div>
+          </aside>
+          <div id="task-content" class="task-content"></div>
+        </div>
+      </section>
+
+      <section id="exam-view" class="exam-view" hidden>
+        <div class="exam-heading">
+          <button id="exam-back" class="text-button" type="button">← Zpět na cvičení</button>
+          <p class="eyebrow">SIMULACE ZÁPOČTU</p>
+          <h1>Cvičný zápočet</h1>
+          <p>Jeden úkol z každého cvičení. Vyplň vše a až potom si zobraz výsledek i kompletní postupy.</p>
+          <div class="exam-progress"><span id="exam-progress-label">0 z 5 úloh vyplněno</span><span class="progress-track"><i id="exam-progress-bar"></i></span></div>
+        </div>
+        <div id="exam-tasks" class="exam-tasks"></div>
+        <div class="exam-submit-wrap"><button id="exam-submit" class="button button-accent" type="button">Vyhodnotit zápočet <span aria-hidden="true">→</span></button></div>
+        <div id="exam-result" aria-live="polite"></div>
+      </section>
+    </main>
+    <footer><span>Podniková ekonomie I</span><span>Funguje offline · bez instalace</span></footer>
+    <script src="app.js"></script>
+  </body>
+</html>
