@@ -12,23 +12,48 @@ const fmt = (n, digits = 2) => new Intl.NumberFormat("cs-CZ", { maximumFractionD
 const randomInt = (min, max, step = 1) => min + Math.floor(Math.random() * ((max - min) / step + 1)) * step;
 const numberField = (label, answer, unit = "", digits = 2) => ({ label, kind: "number", answer, unit, tolerance: digits === 0 ? 0 : 0.03 });
 const choiceField = (label, answer, options) => ({ label, kind: "choice", answer, options });
+const shuffle = items => {
+  const shuffledItems = [...items];
+  for (let i = shuffledItems.length - 1; i > 0; i--) {
+    const j = randomInt(0, i);
+    [shuffledItems[i], shuffledItems[j]] = [shuffledItems[j], shuffledItems[i]];
+  }
+  return shuffledItems;
+};
+const exerciseCountLabel = count => `${count} ${count === 1 ? "úloha" : count < 5 ? "úlohy" : "úloh"}`;
 
 function environmentTask(isNew) {
-  const items = isNew
-    ? [
+  const sourceItems = [
+    ["Změna zákonů pro internetový prodej", "Makrookolí", "Legislativa je součástí politicko-právního makrookolí."],
+    ["Dodavatel elektroniky", "Mikrookolí", "Dodavatelé jsou konkrétní skupinou v mikrookolí."],
+    ["Zaměstnanci Alzy", "Vnitřní prostředí", "Zaměstnanci jsou vnitřním faktorem podniku."],
+    ["Konkurence v e-commerce", "Mikrookolí", "Konkurenti působí v bezprostředním tržním okolí."],
+    ["Rozvoj digitálních technologií", "Makrookolí", "Technologické změny tvoří část makrookolí."]
+  ];
+  const generatedGroups = [
+    [
       ["Nové pravidlo ochrany osobních údajů", "Makrookolí", "Právní a politické podmínky působí na všechny podniky."],
+      ["Růst úrokových sazeb", "Makrookolí", "Vývoj úrokových sazeb je součástí ekonomického makrookolí."]
+    ],
+    [
       ["Dodavatel balicích materiálů", "Mikrookolí", "Dodavatel je konkrétní partner v bezprostředním okolí."],
+      ["Zájem zákazníků o výdejní boxy", "Mikrookolí", "Zákazníci a jejich preference patří do mikrookolí."]
+    ],
+    [
       ["Zaměstnanci e-shopu", "Vnitřní prostředí", "Pracovníci jsou součástí samotného podniku."],
-      ["Růst zájmu zákazníků o doručení do výdejních boxů", "Mikrookolí", "Zákazníci a jejich preference patří do mikrookolí."],
-      ["Rozvoj automatizace skladů", "Makrookolí", "Technologický vývoj je součástí makrookolí."]
+      ["Firemní kultura skladu", "Vnitřní prostředí", "Firemní kultura vzniká uvnitř podniku."]
+    ],
+    [
+      ["Rozvoj automatizace skladů", "Makrookolí", "Technologický vývoj je součástí makrookolí."],
+      ["Zpřísnění pravidel pro obaly", "Makrookolí", "Právní předpisy patří do makrookolí."]
+    ],
+    [
+      ["Konkurent otevřel novou prodejnu", "Mikrookolí", "Konkurence působí v bezprostředním tržním okolí."],
+      ["Nový dopravce pro doručování", "Mikrookolí", "Dopravce je konkrétní obchodní partner."]
     ]
-    : [
-      ["Změna zákonů pro internetový prodej", "Makrookolí", "Legislativa je součástí politicko-právního makrookolí."],
-      ["Dodavatel elektroniky", "Mikrookolí", "Dodavatelé jsou konkrétní skupinou v mikrookolí."],
-      ["Zaměstnanci Alzy", "Vnitřní prostředí", "Zaměstnanci jsou vnitřním faktorem podniku."],
-      ["Konkurence v e-commerce", "Mikrookolí", "Konkurenti působí v bezprostředním tržním okolí."],
-      ["Rozvoj digitálních technologií", "Makrookolí", "Technologické změny tvoří část makrookolí."]
-    ];
+  ];
+  const generatedItems = generatedGroups.map(group => group[randomInt(0, group.length - 1)]);
+  const items = isNew ? shuffle(generatedItems) : sourceItems;
   return {
     title: "Roztřiď faktory podnikatelského prostředí",
     tag: "TŘÍDĚNÍ",
@@ -84,13 +109,13 @@ function balanceTask(isNew) {
 }
 
 function ledgerTask(isNew) {
-  const initialBank = isNew ? 190000 : 265000;
-  const initialGoods = isNew ? 62000 : 85000;
-  const purchase = isNew ? 125000 : 200000;
-  const repayment = isNew ? 15000 : 20000;
-  const tax = isNew ? 5000 : 8000;
-  const sale = isNew ? 60000 : 80000;
-  const newLoan = isNew ? 300000 : 650000;
+  const initialBank = isNew ? randomInt(140000, 280000, 10000) : 265000;
+  const initialGoods = isNew ? randomInt(40000, 100000, 5000) : 85000;
+  const purchase = isNew ? randomInt(70000, 180000, 5000) : 200000;
+  const repayment = isNew ? randomInt(10000, 30000, 5000) : 20000;
+  const tax = isNew ? randomInt(4000, 12000, 1000) : 8000;
+  const sale = isNew ? randomInt(40000, 100000, 5000) : 80000;
+  const newLoan = isNew ? randomInt(200000, 500000, 10000) : 650000;
   const assetsOpen = 50000 + 6000 + initialGoods + 14000 + 9000 + initialBank;
   const equityOpen = assetsOpen - 6000 - 90000 - 50000;
   const cashEnd = 9000 + 14000 - 11000 + 50000 - 15000;
@@ -117,15 +142,15 @@ function ledgerTask(isNew) {
 }
 
 function capacityTask(isNew) {
-  const shifts = isNew ? 3 : 2;
-  const days = isNew ? 250 : 260;
+  const shifts = isNew ? randomInt(2, 3) : 2;
+  const days = isNew ? randomInt(230, 260, 5) : 260;
   const hours = 8;
-  const loss = isNew ? 0.04 : 0.05;
-  const productivity = isNew ? 1.5 : 2;
+  const loss = isNew ? randomInt(3, 8) / 100 : 0.05;
+  const productivity = isNew ? randomInt(10, 25, 5) / 10 : 2;
   const annualTime = shifts * days * hours * (1 - loss);
   const capacity = annualTime * productivity;
-  const units = isNew ? 3000 : 3800;
-  const kgEach = isNew ? 1100 : 1320;
+  const units = isNew ? randomInt(2500, 5000, 100) : 3800;
+  const kgEach = isNew ? randomInt(900, 1500, 10) : 1320;
   const required = units * kgEach / 1000;
   const utilization = required / capacity * 100;
   const reserve = capacity - required;
@@ -135,11 +160,11 @@ function capacityTask(isNew) {
     tag: "VÝPOČET",
     intro: `Stroj pracuje ${shifts} směny denně, ${days} pracovních dnů za rok a směna trvá ${hours} hodin. Opravy a údržba představují ${loss * 100}% času. Produktivita je ${fmt(productivity)} t/hod. Plán je ${fmt(units, 0)} kusů výrobku; na kus je třeba ${fmt(kgEach, 0)} kg výkovků. Urči časový fond, kapacitu a plánované využití.`,
     fields: [
-      numberField("Využitelný časový fond (hod/rok)", annualTime, "hod", 0),
-      numberField("Roční výrobní kapacita (t)", capacity, "t", 0),
+      numberField("Využitelný časový fond (hod/rok)", Math.round(annualTime), "hod", 0),
+      numberField("Roční výrobní kapacita (t)", Math.round(capacity), "t", 0),
       numberField("Plánovaná výroba výkovků (t)", required, "t", 0),
       numberField("Koeficient plánovaného využití (%)", utilization, "%"),
-      numberField("Kapacitní rezerva (t)", reserve, "t", 0),
+      numberField("Kapacitní rezerva (t)", Math.round(reserve), "t", 0),
       numberField("Stroje potřebné pro výrobu 15 000 t", requiredMachines, "ks", 0)
     ],
     solution: `Využitelný fond = směny × dny × hodiny × (1 − ztráty) = ${shifts} × ${days} × 8 × ${1 - loss} = ${fmt(annualTime, 0)} hod.\nKapacita = časový fond × produktivita = ${fmt(annualTime, 0)} × ${fmt(productivity)} = ${fmt(capacity, 0)} t.\nPlán = ${fmt(units, 0)} × ${fmt(kgEach, 0)} kg = ${fmt(required, 0)} t. Využití = plán / kapacita × 100 = ${fmt(utilization)} %. Rezerva = kapacita − plán = ${fmt(reserve, 0)} t.\nPočet strojů pro 15 000 t = zaokrouhlení nahoru (15 000 / kapacita jednoho stroje) = ${requiredMachines}.`
@@ -147,10 +172,16 @@ function capacityTask(isNew) {
 }
 
 function fullCostTask(isNew) {
-  const overhead = isNew ? 180000 : 150000;
-  const base = isNew ? 60000 : 50000;
+  const overhead = isNew ? randomInt(120000, 240000, 10000) : 150000;
+  const base = isNew ? randomInt(60000, 100000, 5000) : 50000;
+  const firstWage = isNew ? randomInt(40, 120, 5) : 80;
+  const secondWage = isNew ? randomInt(40, 120, 5) : 60;
   const products = isNew
-    ? [{ name: "A", material: 55, wage: 75, other: 12 }, { name: "B", material: 42, wage: 50, other: 18 }, { name: "C", material: 70, wage: 35, other: 20 }]
+    ? [
+      { name: "A", material: randomInt(40, 100, 5), wage: firstWage, other: randomInt(10, 30, 2) },
+      { name: "B", material: randomInt(40, 100, 5), wage: secondWage, other: randomInt(10, 30, 2) },
+      { name: "C", material: randomInt(40, 100, 5), wage: randomInt(30, 100, 5), other: randomInt(10, 30, 2) }
+    ]
     : [{ name: "A", material: 40, wage: 80, other: 15 }, { name: "B", material: 50, wage: 60, other: 20 }, { name: "C", material: 70, wage: 40, other: 25 }];
   const rate = overhead / base;
   return {
@@ -169,10 +200,21 @@ function fullCostTask(isNew) {
 }
 
 function contributionTask(isNew) {
+  const generatedItem = name => {
+    const direct = randomInt(200, 800, 50);
+    const variable = direct + randomInt(100, 300, 50);
+    return {
+      name,
+      volume: randomInt(6000, 24000, 1000),
+      direct,
+      variable,
+      price: variable + randomInt(250, 700, 50)
+    };
+  };
   const items = isNew
-    ? [{ name: "Stolní", volume: 9000, price: 1600, direct: 700, variable: 790 }, { name: "Tyčový", volume: 21000, price: 900, direct: 300, variable: 355 }]
+    ? [generatedItem("Stolní"), generatedItem("Tyčový")]
     : [{ name: "Tlačítkový", volume: 16000, price: 800, direct: 350, variable: 420 }, { name: "Dotykový", volume: 11500, price: 1200, direct: 380, variable: 460 }];
-  const fixed = isNew ? 12500000 : 6800000;
+  const fixed = isNew ? randomInt(5000000, 10000000, 100000) : 6800000;
   const contribution = items.map(p => p.price - p.variable);
   const totalProfit = items.reduce((sum, p, i) => sum + contribution[i] * p.volume, 0) - fixed;
   return {
@@ -191,37 +233,41 @@ function contributionTask(isNew) {
 }
 
 function breakEvenTask(isNew) {
-  const price = isNew ? 12500 : 11700;
-  const variable = isNew ? 7500 : 7300;
-  const fixed = isNew ? 2100000 : 1760000;
-  const capacity = isNew ? 1400 : 1150;
-  const target = isNew ? 1000000 : 1320000;
+  const price = isNew ? randomInt(10000, 16000, 500) : 11700;
+  const variable = isNew ? price - randomInt(2500, 5000, 500) : 7300;
+  const fixed = isNew ? randomInt(1000000, 2400000, 100000) : 1760000;
+  const target = isNew ? randomInt(500000, 800000, 100000) : 1320000;
   const contribution = price - variable;
   const breakEven = fixed / contribution;
-  const safety = (800 - breakEven) / 800 * 100;
+  const capacity = isNew ? Math.ceil(breakEven * 2.2 / 10) * 10 : 1150;
+  const production = isNew ? Math.ceil(breakEven * 1.3 / 10) * 10 : 800;
+  const safety = (production - breakEven) / production * 100;
   const targetVolume = (fixed + target) / contribution;
   const maxProfit = capacity * contribution - fixed;
   return {
     title: "Bod zvratu a výrobní kapacita",
     tag: "BOD ZVRATU",
-    intro: `Slévárna má čtvrtletní kapacitu ${fmt(capacity, 0)} t. Cena je ${fmt(price, 0)} Kč/t, fixní náklady ${fmt(fixed, 0)} Kč a variabilní náklady ${fmt(variable, 0)} Kč/t. Urči bod zvratu, bezpečnostní koeficient při výrobě 800 t, objem nutný pro zisk ${fmt(target, 0)} Kč a maximální zisk při plné kapacitě.`,
+    intro: `Slévárna má čtvrtletní kapacitu ${fmt(capacity, 0)} t. Cena je ${fmt(price, 0)} Kč/t, fixní náklady ${fmt(fixed, 0)} Kč a variabilní náklady ${fmt(variable, 0)} Kč/t. Urči bod zvratu, bezpečnostní koeficient při výrobě ${fmt(production, 0)} t, objem nutný pro zisk ${fmt(target, 0)} Kč a maximální zisk při plné kapacitě.`,
     fields: [
       numberField("Příspěvek na úhradu na tunu (Kč/t)", contribution, "Kč/t", 0),
       numberField("Bod zvratu (t)", breakEven, "t"),
       numberField("Kritické využití kapacity (%)", breakEven / capacity * 100, "%"),
-      numberField("Koeficient bezpečnosti při 800 t (%)", safety, "%"),
+      numberField(`Koeficient bezpečnosti při ${fmt(production, 0)} t (%)`, safety, "%"),
       numberField("Objem pro požadovaný zisk (t)", targetVolume, "t"),
       numberField("Maximální zisk při plné kapacitě (Kč)", maxProfit, "Kč", 0)
     ],
-    solution: `Příspěvek na úhradu/t = cena − variabilní náklady = ${fmt(price, 0)} − ${fmt(variable, 0)} = ${fmt(contribution, 0)} Kč.\nBod zvratu q = fixní náklady / příspěvek = ${fmt(fixed, 0)} / ${fmt(contribution, 0)} = ${fmt(breakEven)} t. Kritické využití = q / kapacita × 100 = ${fmt(breakEven / capacity * 100)} %.\nKoeficient bezpečnosti při 800 t = (800 − q) / 800 × 100 = ${fmt(safety)} %.\nPro cílový zisk: q = (fixní náklady + požadovaný zisk) / příspěvek = ${fmt(targetVolume)} t.\nMaximální zisk při plné kapacitě = (cena − variabilní náklady) × kapacita − fixní náklady = ${fmt(maxProfit, 0)} Kč.`
+    solution: `Příspěvek na úhradu/t = cena − variabilní náklady = ${fmt(price, 0)} − ${fmt(variable, 0)} = ${fmt(contribution, 0)} Kč.\nBod zvratu q = fixní náklady / příspěvek = ${fmt(fixed, 0)} / ${fmt(contribution, 0)} = ${fmt(breakEven)} t. Kritické využití = q / kapacita × 100 = ${fmt(breakEven / capacity * 100)} %.\nKoeficient bezpečnosti při ${fmt(production, 0)} t = (${fmt(production, 0)} − q) / ${fmt(production, 0)} × 100 = ${fmt(safety)} %.\nPro cílový zisk: q = (fixní náklady + požadovaný zisk) / příspěvek = ${fmt(targetVolume)} t.\nMaximální zisk při plné kapacitě = (cena − variabilní náklady) × kapacita − fixní náklady = ${fmt(maxProfit, 0)} Kč.`
   };
 }
 
 function technologyTask(isNew) {
-  const fixed1 = isNew ? 180000 : 200000;
-  const variable1 = isNew ? 28 : 30;
-  const fixed2 = isNew ? 950000 : 1200000;
-  const variable2 = isNew ? 12 : 10;
+  const fixed1 = isNew ? randomInt(100000, 300000, 10000) : 200000;
+  const generatedVariable1 = isNew ? randomInt(30, 60, 5) : 30;
+  const variable1 = generatedVariable1;
+  const variable2 = isNew ? randomInt(10, 25, 5) : 10;
+  const fixed2 = isNew
+    ? fixed1 + (variable1 - variable2) * randomInt(15000, 60000, 5000)
+    : 1200000;
   const threshold = (fixed2 - fixed1) / (variable1 - variable2);
   return {
     title: "Porovnání výrobních technologií",
@@ -236,6 +282,287 @@ function technologyTask(isNew) {
   };
 }
 
+function stakeholderSortTask(isNew) {
+  const sourceItems = [
+    ["Zaměstnanci podniku", "Vnitřní skupina"],
+    ["Dodavatelé surovin", "Tržní okolí"],
+    ["Zákazníci", "Tržní okolí"],
+    ["Stát a zákonodárci", "Širší okolí"],
+    ["Firemní kultura", "Vnitřní skupina"]
+  ];
+  const generatedItems = [
+    ["Vlastníci podniku", "Vnitřní skupina"],
+    ["Konkurenti", "Tržní okolí"],
+    ["Banky a věřitelé", "Tržní okolí"],
+    ["Vývoj technologií", "Širší okolí"],
+    ["Zaměstnanci skladu", "Vnitřní skupina"]
+  ];
+  const items = isNew ? shuffle(generatedItems) : sourceItems;
+  const options = ["Vnitřní skupina", "Tržní okolí", "Širší okolí"];
+  return {
+    title: "Roztřiď zájmové skupiny podniku",
+    tag: "TŘÍDĚNÍ",
+    intro: "U každé položky urči, zda jde o vnitřní skupinu podniku, konkrétní skupinu z tržního okolí, nebo širší vliv z makrookolí.",
+    fields: items.map(([name, answer]) => choiceField(name, answer, options)),
+    solution: "Vnitřní skupiny jsou součástí podniku (například zaměstnanci a vlastníci). Tržní okolí tvoří konkrétní partneři, zákazníci, konkurenti a věřitelé. Širší okolí představují obecné vlivy, například technologie, legislativa nebo ekonomická situace."
+  };
+}
+
+function lifecycleDecisionTask(isNew) {
+  const cases = [
+    {
+      situation: "Podnik právě získal první zákazníky, rozšiřuje tým a rychle zvyšuje prodej.",
+      answer: "Růst",
+      advice: "V růstové fázi je důležité zvládat rozšiřování kapacit a udržet kvalitu."
+    },
+    {
+      situation: "Firma má stabilní podíl na trhu, ustálené procesy a vysoké tržby, které už rostou pomaleji.",
+      answer: "Zralost",
+      advice: "Ve zralosti podnik chrání svou pozici, zvyšuje efektivnost a hledá inovace."
+    },
+    {
+      situation: "Zakladatelé ověřují podnikatelský nápad, připravují první nabídku a teprve hledají zákazníky.",
+      answer: "Vznik",
+      advice: "Ve fázi vzniku je klíčové ověřit poptávku, zajistit zdroje a získat první zákazníky."
+    },
+    {
+      situation: "Prodeje několik let klesají, produkt zastarává a firma ztrácí zákazníky ve prospěch konkurence.",
+      answer: "Úpadek nebo obnova",
+      advice: "Podnik musí rozhodnout, zda nabídku inovuje a obnoví, nebo řízeně omezí činnost."
+    }
+  ];
+  const item = isNew ? cases[randomInt(0, cases.length - 1)] : cases[0];
+  const options = ["Vznik", "Růst", "Zralost", "Úpadek nebo obnova"];
+  return {
+    title: "Urči fázi životního cyklu podniku",
+    tag: "APLIKACE",
+    intro: `${item.situation} V jaké fázi životního cyklu se podnik nachází?`,
+    fields: [choiceField("Fáze životního cyklu", item.answer, options)],
+    solution: `${item.advice} Zvolené zařazení: ${item.answer}.`
+  };
+}
+
+function balanceClassificationTask(isNew) {
+  const sourceItems = [
+    ["Výrobní hala", "Dlouhodobý majetek"],
+    ["Materiál na skladě", "Oběžná aktiva"],
+    ["Základní kapitál", "Vlastní kapitál"],
+    ["Bankovní úvěr splatný za pět let", "Dlouhodobé závazky"],
+    ["Faktura dodavateli se splatností za 14 dní", "Krátkodobé závazky"]
+  ];
+  const generatedItems = [
+    ["Dodávka používaná několik let", "Dlouhodobý majetek"],
+    ["Pohledávka za odběratelem", "Oběžná aktiva"],
+    ["Nerozdělený zisk minulých let", "Vlastní kapitál"],
+    ["Investiční úvěr splatný za tři roky", "Dlouhodobé závazky"],
+    ["Mzdy splatné v příštím měsíci", "Krátkodobé závazky"]
+  ];
+  const items = isNew ? shuffle(generatedItems) : sourceItems;
+  const options = ["Dlouhodobý majetek", "Oběžná aktiva", "Vlastní kapitál", "Dlouhodobé závazky", "Krátkodobé závazky"];
+  return {
+    title: "Zařaď položky do rozvahy",
+    tag: "TŘÍDĚNÍ",
+    intro: "Každou položku přiřaď do správné části rozvahy.",
+    fields: items.map(([name, answer]) => choiceField(name, answer, options)),
+    solution: "Dlouhodobý majetek slouží podniku déle než jedno období. Oběžná aktiva se spotřebují nebo přemění na peníze v kratším čase. Vlastní kapitál a závazky jsou zdroje krytí majetku; podle doby splatnosti rozlišujeme dlouhodobé a krátkodobé závazky."
+  };
+}
+
+function balanceOperationTask(isNew) {
+  const operations = [
+    ["Podnik nakoupí materiál na fakturu od dodavatele.", "Rostou aktiva i pasiva"],
+    ["Odběratel zaplatí svůj dluh na bankovní účet.", "Mění se struktura aktiv, jejich součet zůstává stejný"],
+    ["Podnik splatí část úvěru z bankovního účtu.", "Klesají aktiva i pasiva"],
+    ["Podnik převede peníze z bankovního účtu do pokladny.", "Mění se struktura aktiv, jejich součet zůstává stejný"],
+    ["Dodavatelský krátkodobý závazek se převede na dlouhodobý úvěr.", "Mění se struktura pasiv, jejich součet zůstává stejný"]
+  ];
+  const items = isNew ? shuffle(operations) : operations;
+  const options = [
+    "Rostou aktiva i pasiva",
+    "Klesají aktiva i pasiva",
+    "Mění se struktura aktiv, jejich součet zůstává stejný",
+    "Mění se struktura pasiv, jejich součet zůstává stejný"
+  ];
+  return {
+    title: "Urči změnu v rozvaze",
+    tag: "ROZVAHOVÉ OPERACE",
+    intro: "Rozhodni, jak se po každé operaci změní aktiva a pasiva podniku.",
+    fields: items.map(([name, answer]) => choiceField(name, answer, options)),
+    solution: "Nákup na fakturu zvyšuje majetek i závazky. Inkaso pohledávky a přesun peněz mezi účtem a pokladnou pouze mění složení aktiv. Splátka úvěru snižuje peníze i závazek. Překlasifikování závazku mění složení pasiv, nikoli jejich celkovou výši."
+  };
+}
+
+function productivityTask(isNew) {
+  const workers = isNew ? randomInt(8, 24, 2) : 12;
+  const days = isNew ? randomInt(18, 24) : 20;
+  const hours = isNew ? randomInt(7, 8) : 8;
+  const output = isNew ? randomInt(2400, 6000, 200) : 3200;
+  const totalHours = workers * days * hours;
+  const productivity = output / totalHours;
+  const laborPerUnit = totalHours / output;
+  return {
+    title: "Produktivita práce a pracnost",
+    tag: "VÝPOČET",
+    intro: `Tým ${workers} pracovníků vyrobil za ${days} pracovních dnů při ${hours} hodinách denně celkem ${fmt(output, 0)} kusů. Vypočítej produktivitu práce v kusech na člověkohodinu a pracnost v člověkohodinách na kus.`,
+    fields: [
+      numberField("Celkový počet člověkohodin", totalHours, "h", 0),
+      numberField("Produktivita práce (ks/člověkohodinu)", productivity, "ks/h"),
+      numberField("Pracnost (člověkohodin na kus)", laborPerUnit, "h/ks")
+    ],
+    solution: `Člověkohodiny = počet pracovníků × dny × hodin denně = ${workers} × ${days} × ${hours} = ${fmt(totalHours, 0)} h.\nProduktivita = vyrobené kusy / člověkohodiny = ${fmt(output, 0)} / ${fmt(totalHours, 0)} = ${fmt(productivity)} ks/h.\nPracnost = člověkohodiny / vyrobené kusy = ${fmt(totalHours, 0)} / ${fmt(output, 0)} = ${fmt(laborPerUnit)} h/ks.`
+  };
+}
+
+function capacityPlanTask(isNew) {
+  const machines = isNew ? randomInt(2, 6) : 3;
+  const shifts = isNew ? randomInt(1, 3) : 2;
+  const days = isNew ? randomInt(220, 250, 5) : 240;
+  const hours = 8;
+  const downtime = isNew ? randomInt(3, 10) : 5;
+  const productivity = isNew ? randomInt(8, 20, 2) : 12;
+  const timeFund = machines * shifts * days * hours * (1 - downtime / 100);
+  const capacity = timeFund * productivity;
+  const utilizationPlan = isNew ? randomInt(65, 90, 5) : 80;
+  const plan = Math.round(capacity * utilizationPlan / 100);
+  const utilization = plan / capacity * 100;
+  return {
+    title: "Plán výroby a využití kapacity",
+    tag: "VÝPOČET",
+    intro: `${machines} stejných strojů pracuje ${shifts} směny denně, ${days} dnů v roce po ${hours} hodinách. Odstávky tvoří ${downtime} % času a výkon stroje je ${productivity} ks/h. Podnik plánuje vyrobit ${fmt(plan, 0)} kusů. Vypočítej celkový časový fond, kapacitu a využití.`,
+    fields: [
+      numberField("Využitelný časový fond všech strojů (hod)", timeFund, "hod"),
+      numberField("Výrobní kapacita (ks)", capacity, "ks"),
+      numberField("Koeficient využití kapacity (%)", utilization, "%"),
+      numberField("Kapacitní rezerva (ks)", capacity - plan, "ks")
+    ],
+    solution: `Časový fond = počet strojů × směny × dny × hodiny × (1 − odstávky) = ${machines} × ${shifts} × ${days} × ${hours} × ${1 - downtime / 100} = ${fmt(timeFund)} hod.\nKapacita = časový fond × výkon = ${fmt(timeFund)} × ${productivity} = ${fmt(capacity)} ks.\nVyužití = plán / kapacita × 100 = ${fmt(plan, 0)} / ${fmt(capacity)} × 100 = ${fmt(utilization)} %. Rezerva = kapacita − plán = ${fmt(capacity - plan)} ks.`
+  };
+}
+
+function costClassificationTask(isNew) {
+  const sourceItems = [
+    ["Materiál spotřebovaný přímo na výrobek", "Přímý náklad"],
+    ["Mzda pracovníka za konkrétní kus", "Přímý náklad"],
+    ["Nájem správní budovy", "Nepřímý náklad"],
+    ["Odpis výrobní haly", "Nepřímý náklad"],
+    ["Přímý obal výrobku", "Přímý náklad"]
+  ];
+  const generatedItems = [
+    ["Surovina vložená do konkrétního výrobku", "Přímý náklad"],
+    ["Kusová mzda operátora", "Přímý náklad"],
+    ["Osvětlení společných výrobních prostor", "Nepřímý náklad"],
+    ["Mzda vedoucího výroby", "Nepřímý náklad"],
+    ["Speciální etiketa výrobku", "Přímý náklad"]
+  ];
+  const items = isNew ? shuffle(generatedItems) : sourceItems;
+  const options = ["Přímý náklad", "Nepřímý náklad"];
+  return {
+    title: "Rozliš přímé a nepřímé náklady",
+    tag: "TŘÍDĚNÍ NÁKLADŮ",
+    intro: "Urči, zda lze náklad jednoznačně přiřadit konkrétnímu výrobku (přímý), nebo se musí rozvrhnout mezi více výrobků (nepřímý).",
+    fields: items.map(([name, answer]) => choiceField(name, answer, options)),
+    solution: "Přímé náklady lze přiřadit konkrétní kalkulační jednici bez rozvrhování, například přímý materiál nebo kusovou mzdu. Nepřímé náklady slouží více výrobkům či provozům a rozdělují se pomocí rozvrhové základny."
+  };
+}
+
+function costSheetTask(isNew) {
+  const material = isNew ? randomInt(120, 500, 10) : 240;
+  const wage = isNew ? randomInt(100, 300, 10) : 180;
+  const other = isNew ? randomInt(20, 80, 5) : 45;
+  const manufacturingOverhead = isNew ? randomInt(300000, 700000, 50000) : 450000;
+  const wageBase = isNew ? randomInt(100000, 250000, 10000) : 150000;
+  const adminOverhead = isNew ? randomInt(150000, 400000, 25000) : 240000;
+  const productionBase = isNew ? randomInt(800000, 1600000, 50000) : 1200000;
+  const manufacturingRate = manufacturingOverhead / wageBase;
+  const manufacturingShare = wage * manufacturingRate;
+  const productionCost = material + wage + other + manufacturingShare;
+  const adminRate = adminOverhead / productionBase;
+  const adminShare = productionCost * adminRate;
+  const fullCost = productionCost + adminShare;
+  return {
+    title: "Sestav kalkulaci úplných nákladů",
+    tag: "KALKULACE",
+    intro: `Na 1 kus připadá přímý materiál ${fmt(material, 0)} Kč, přímé mzdy ${fmt(wage, 0)} Kč a ostatní přímé náklady ${fmt(other, 0)} Kč. Výrobní režie ${fmt(manufacturingOverhead, 0)} Kč se rozvrhuje podle přímých mezd, jejichž základna je ${fmt(wageBase, 0)} Kč. Správní režie ${fmt(adminOverhead, 0)} Kč se rozvrhuje podle vlastních nákladů výroby v celkové výši ${fmt(productionBase, 0)} Kč. Urči sazby režií, vlastní náklady výroby a úplné vlastní náklady na kus.`,
+    fields: [
+      numberField("Sazba výrobní režie (násobek mezd)", manufacturingRate, "×"),
+      numberField("Výrobní režie na kus (Kč)", manufacturingShare, "Kč"),
+      numberField("Vlastní náklady výroby na kus (Kč)", productionCost, "Kč"),
+      numberField("Sazba správní režie (%)", adminRate * 100, "%"),
+      numberField("Úplné vlastní náklady na kus (Kč)", fullCost, "Kč")
+    ],
+    solution: `Sazba výrobní režie = ${fmt(manufacturingOverhead, 0)} / ${fmt(wageBase, 0)} = ${fmt(manufacturingRate)} násobku mezd. Režie na kus = ${fmt(wage, 0)} × ${fmt(manufacturingRate)} = ${fmt(manufacturingShare)} Kč.\nVlastní náklady výroby = materiál + mzdy + ostatní přímé náklady + výrobní režie = ${fmt(material, 0)} + ${fmt(wage, 0)} + ${fmt(other, 0)} + ${fmt(manufacturingShare)} = ${fmt(productionCost)} Kč.\nSazba správní režie = ${fmt(adminOverhead, 0)} / ${fmt(productionBase, 0)} × 100 = ${fmt(adminRate * 100)} %. Správní režie na kus = ${fmt(productionCost)} × ${fmt(adminRate)} = ${fmt(adminShare)} Kč. Úplné vlastní náklady = ${fmt(productionCost)} + ${fmt(adminShare)} = ${fmt(fullCost)} Kč.`
+  };
+}
+
+function highLowCostTask(isNew) {
+  const fixed = isNew ? randomInt(100000, 500000, 10000) : 240000;
+  const variable = isNew ? randomInt(40, 160, 10) : 80;
+  const lowOutput = isNew ? randomInt(1000, 3000, 100) : 2000;
+  const highOutput = lowOutput + (isNew ? randomInt(1000, 3000, 100) : 2000);
+  const targetOutput = highOutput + (isNew ? randomInt(500, 2000, 100) : 1000);
+  const lowCost = fixed + variable * lowOutput;
+  const highCost = fixed + variable * highOutput;
+  const targetCost = fixed + variable * targetOutput;
+  return {
+    title: "Odvoď nákladovou funkci metodou dvou období",
+    tag: "NÁKLADOVÁ FUNKCE",
+    intro: `Při výrobě ${fmt(lowOutput, 0)} kusů byly celkové náklady ${fmt(lowCost, 0)} Kč. Při výrobě ${fmt(highOutput, 0)} kusů činily ${fmt(highCost, 0)} Kč. Metodou dvou období odvoď variabilní náklady na kus, fixní náklady a celkové náklady při výrobě ${fmt(targetOutput, 0)} kusů.`,
+    fields: [
+      numberField("Variabilní náklady na kus (Kč/ks)", variable, "Kč/ks", 0),
+      numberField("Fixní náklady (Kč)", fixed, "Kč", 0),
+      numberField(`Celkové náklady při ${fmt(targetOutput, 0)} ks (Kč)`, targetCost, "Kč", 0)
+    ],
+    solution: `Variabilní náklady na kus = změna nákladů / změna objemu = (${fmt(highCost, 0)} − ${fmt(lowCost, 0)}) / (${fmt(highOutput, 0)} − ${fmt(lowOutput, 0)}) = ${fmt(variable, 0)} Kč/ks.\nFixní náklady = celkové náklady − variabilní náklady = ${fmt(lowCost, 0)} − ${fmt(variable, 0)} × ${fmt(lowOutput, 0)} = ${fmt(fixed, 0)} Kč.\nNákladová funkce C(q) = ${fmt(fixed, 0)} + ${fmt(variable, 0)}q. Při ${fmt(targetOutput, 0)} ks: C = ${fmt(fixed, 0)} + ${fmt(variable, 0)} × ${fmt(targetOutput, 0)} = ${fmt(targetCost, 0)} Kč.`
+  };
+}
+
+function breakEvenPlanTask(isNew) {
+  const price = isNew ? randomInt(900, 2000, 50) : 1200;
+  const variable = isNew ? price - randomInt(250, 600, 50) : 750;
+  const fixed = isNew ? randomInt(400000, 1200000, 50000) : 600000;
+  const targetProfit = isNew ? randomInt(100000, 500000, 25000) : 200000;
+  const plannedOutput = isNew ? randomInt(1800, 5000, 100) : 3000;
+  const contribution = price - variable;
+  const breakEven = fixed / contribution;
+  const profit = contribution * plannedOutput - fixed;
+  const targetOutput = Math.ceil((fixed + targetProfit) / contribution);
+  return {
+    title: "Bod zvratu, plán a cílový zisk",
+    tag: "BOD ZVRATU",
+    intro: `Výrobek se prodává za ${fmt(price, 0)} Kč/ks, variabilní náklady jsou ${fmt(variable, 0)} Kč/ks a fixní náklady činí ${fmt(fixed, 0)} Kč. Vypočítej bod zvratu, zisk při plánu ${fmt(plannedOutput, 0)} kusů a objem potřebný pro zisk ${fmt(targetProfit, 0)} Kč.`,
+    fields: [
+      numberField("Příspěvek na úhradu na kus (Kč/ks)", contribution, "Kč/ks", 0),
+      numberField("Bod zvratu (ks)", breakEven, "ks"),
+      numberField(`Zisk při výrobě ${fmt(plannedOutput, 0)} ks (Kč)`, profit, "Kč", 0),
+      numberField(`Objem pro zisk ${fmt(targetProfit, 0)} Kč (ks)`, targetOutput, "ks")
+    ],
+    solution: `Příspěvek na úhradu = cena − variabilní náklady = ${fmt(price, 0)} − ${fmt(variable, 0)} = ${fmt(contribution, 0)} Kč/ks.\nBod zvratu = fixní náklady / příspěvek = ${fmt(fixed, 0)} / ${fmt(contribution, 0)} = ${fmt(breakEven)} ks.\nZisk při ${fmt(plannedOutput, 0)} kusech = příspěvek × množství − fixní náklady = ${fmt(contribution, 0)} × ${fmt(plannedOutput, 0)} − ${fmt(fixed, 0)} = ${fmt(profit, 0)} Kč.\nPro cílový zisk platí q = (fixní náklady + cílový zisk) / příspěvek = (${fmt(fixed, 0)} + ${fmt(targetProfit, 0)}) / ${fmt(contribution, 0)} = ${fmt(targetOutput)} ks; výsledek se zaokrouhluje nahoru na celé kusy.`
+  };
+}
+
+function productCostFunctionTask(isNew) {
+  const rent = isNew ? randomInt(50000, 120000, 5000) : 80000;
+  const admin = isNew ? randomInt(4000000, 8000000, 100000) : 6000000;
+  const material = isNew ? randomInt(40, 100, 5) : 60;
+  const hours = isNew ? randomInt(2, 8) / 10 : 0.5;
+  const wage = isNew ? randomInt(120, 240, 10) : 100;
+  const output = isNew ? randomInt(5000, 20000, 500) : 10000;
+  const fixed = rent * 12 + admin;
+  const variable = material + hours * wage;
+  const total = fixed + variable * output;
+  return {
+    title: "Sestav nákladovou funkci",
+    tag: "NÁKLADOVÁ FUNKCE",
+    intro: `Továrna platí nájem ${fmt(rent, 0)} Kč měsíčně a správní i odbytové náklady ${fmt(admin, 0)} Kč ročně. Materiál na kus stojí ${fmt(material, 0)} Kč a výroba jednoho kusu vyžaduje ${fmt(hours)} hodiny práce při mzdě ${fmt(wage, 0)} Kč/h. Sestav roční nákladovou funkci C(q) = FC + AVC·q a vypočítej náklady při ${fmt(output, 0)} kusech.`,
+    fields: [
+      numberField("Roční fixní náklady (Kč)", fixed, "Kč", 0),
+      numberField("Variabilní náklady na kus (Kč/ks)", variable, "Kč/ks"),
+      numberField(`Celkové náklady při ${fmt(output, 0)} ks (Kč)`, total, "Kč", 0)
+    ],
+    solution: `Roční fixní náklady = nájem × 12 + správní a odbytové náklady = ${fmt(rent, 0)} × 12 + ${fmt(admin, 0)} = ${fmt(fixed, 0)} Kč.\nVariabilní náklady na kus = materiál + mzda práce = ${fmt(material, 0)} + ${fmt(hours)} × ${fmt(wage, 0)} = ${fmt(variable)} Kč/ks.\nNákladová funkce: C(q) = ${fmt(fixed, 0)} + ${fmt(variable)}q. Při ${fmt(output, 0)} kusech: C = ${fmt(fixed, 0)} + ${fmt(variable)} × ${fmt(output, 0)} = ${fmt(total, 0)} Kč.`
+  };
+}
+
 const banks = [
   [
     { title: "Tři vrstvy okolí podniku", build: environmentTask, exam: true },
@@ -247,12 +574,16 @@ const banks = [
         : "Odpověz vlastními slovy: uveď alespoň tři zájmové skupiny spojené s Alza.cz a vysvětli, jak mohou ovlivnit podnik. Poté pojmenuj fázi životního cyklu, ve které se podnik nachází, a zdůvodni ji.",
       fields: [{ label: "Tvoje odpověď", kind: "text", answer: "" }],
       solution: "Mezi zájmové skupiny patří například zákazníci, zaměstnanci, vlastníci, dodavatelé, věřitelé, stát a místní komunity. Ovlivňují podnik poptávkou, prací, kapitálem, dodávkami, regulací či reputací. U životního cyklu uvažuj vznik, růst, stabilizaci/zralost a případnou obnovu nebo úpadek. Alza je etablovaný podnik s dlouhodobým působením a rozsáhlou nabídkou; při zdůvodnění zvaž její růst, inovace a reakce na změny trhu."
-    }), exam: false }
+    }), exam: false },
+    { title: "Zájmové skupiny", build: stakeholderSortTask, exam: false },
+    { title: "Životní cyklus podniku", build: lifecycleDecisionTask, exam: false }
   ],
   [
     { title: "Základní kapitál a ážio", build: capitalTask, exam: true },
     { title: "Doplň rozvahu", build: balanceTask, exam: false },
-    { title: "Změny v rozvaze", build: ledgerTask, exam: false }
+    { title: "Změny v rozvaze", build: ledgerTask, exam: false },
+    { title: "Třídění rozvahových položek", build: balanceClassificationTask, exam: false },
+    { title: "Rozvahové operace", build: balanceOperationTask, exam: false }
   ],
   [
     { title: "Kapacita pracovního stroje", build: capacityTask, exam: true },
@@ -262,26 +593,22 @@ const banks = [
       intro: "Odpověz stručně: co vyjadřuje výrobní kapacita, jak se liší intenzivní a extenzivní využití a jak spolu souvisí produktivita a pracnost?",
       fields: [{ label: "Tvoje odpověď", kind: "text", answer: "" }],
       solution: "Výrobní kapacita je maximální dosažitelný objem výroby za období při daných podmínkách. Extenzivní využití vyjadřuje využití časového fondu, intenzivní využití porovnává skutečný výkon s kapacitní normou. Produktivita je výstup na jednotku vstupu; pracnost je potřebný vstupní čas na jednotku výstupu, takže při stejných podmínkách jsou převrácenými veličinami."
-    }), exam: false }
+    }), exam: false },
+    { title: "Produktivita a pracnost", build: productivityTask, exam: false },
+    { title: "Plán výroby a kapacitní rezerva", build: capacityPlanTask, exam: false }
   ],
   [
     { title: "Rozvržení výrobní režie", build: fullCostTask, exam: true },
-    { title: "Příspěvek na úhradu a zisk", build: contributionTask, exam: false }
+    { title: "Příspěvek na úhradu a zisk", build: contributionTask, exam: false },
+    { title: "Přímé a nepřímé náklady", build: costClassificationTask, exam: false },
+    { title: "Kalkulace úplných nákladů", build: costSheetTask, exam: false }
   ],
   [
     { title: "Bod zvratu slévárny", build: breakEvenTask, exam: true },
     { title: "Volba technologie", build: technologyTask, exam: false },
-    { title: "Nákladová funkce výrobku A", build: () => ({
-      title: "Sestav nákladovou funkci",
-      tag: "NÁKLADOVÁ FUNKCE",
-      intro: "Továrna platí nájem 80 000 Kč měsíčně a správní i odbytové náklady 6 000 000 Kč ročně. Materiál na kus stojí 60 Kč a výroba jednoho kusu vyžaduje 0,5 hodiny práce při mzdě 100 Kč/h. Sestav roční nákladovou funkci C(q) = FC + AVC·q a vypočítej náklady při 10 000 kusech.",
-      fields: [
-        numberField("Roční fixní náklady (Kč)", 6960000, "Kč", 0),
-        numberField("Variabilní náklady na kus (Kč/ks)", 110, "Kč/ks", 0),
-        numberField("Celkové náklady při 10 000 ks (Kč)", 8060000, "Kč", 0)
-      ],
-      solution: "Roční fixní náklady = 80 000 × 12 + 6 000 000 = 6 960 000 Kč. Variabilní náklady na kus = materiál 60 + mzda (0,5 × 100) = 110 Kč/ks. Nákladová funkce: C(q) = 6 960 000 + 110q. Při 10 000 ks: C = 6 960 000 + 1 100 000 = 8 060 000 Kč."
-    }), exam: false }
+    { title: "Nákladová funkce výrobku A", build: productCostFunctionTask, exam: false },
+    { title: "Nákladová funkce metodou dvou období", build: highLowCostTask, exam: false },
+    { title: "Bod zvratu a plánovaný zisk", build: breakEvenPlanTask, exam: false }
   ]
 ];
 
@@ -294,6 +621,7 @@ let currentTasks = [];
 let examTasks = [];
 let examSubmitted = false;
 let taskInstance = 0;
+let studySession = 0;
 const answers = new Map();
 const checked = new Set();
 const openedHelp = new Set();
@@ -319,7 +647,7 @@ function renderExerciseCards() {
   exerciseCards.innerHTML = exerciseInfo.map((ex, index) => `
     <button class="exercise-card" type="button" data-exercise="${index}">
       <span class="number"><span>CV. 0${index + 1}</span><span class="card-icon" aria-hidden="true">${ex.icon}</span></span>
-      <h3>${ex.title}</h3><p>${ex.subtitle}</p><span class="card-arrow" aria-hidden="true">↗</span>
+      <h3>${ex.title}</h3><p>${ex.subtitle}</p><small class="task-count">${exerciseCountLabel(banks[index].length)}</small><span class="card-arrow" aria-hidden="true">↗</span>
     </button>`).join("");
 }
 
@@ -333,9 +661,10 @@ function setView(view) {
 }
 
 function startStudy() {
+  const sessionId = ++studySession;
   let step = 0;
   studyTasks = banks.flatMap((bank, exerciseIndex) =>
-    bank.map((_, taskIndex) => makeTask(exerciseIndex, taskIndex, false, `study-${step++}`))
+    bank.map((_, taskIndex) => makeTask(exerciseIndex, taskIndex, true, `study-${sessionId}-${step++}`))
   );
   studyIndex = 0;
   renderStudy();
