@@ -517,6 +517,23 @@ const examView = document.querySelector("#exam-view");
 const studyView = document.querySelector("#study-view");
 const economyActions = document.querySelector("#economy-actions");
 const exerciseCards = document.querySelector("#exercise-cards");
+const networkImportPanel = document.querySelector("#network-import-panel");
+const networkBankPanel = document.querySelector("#network-bank-panel");
+const networkJsonInput = document.querySelector("#network-json-input");
+const networkImportMessage = document.querySelector("#network-import-message");
+const networkBrowseView = document.querySelector("#network-browse-view");
+const networkExamView = document.querySelector("#network-exam-view");
+const networkExamSetup = document.querySelector("#network-exam-setup");
+const networkExamSession = document.querySelector("#network-exam-session");
+let networkBank = null;
+let networkBrowseIndex = 0;
+let networkBrowseAnswers = new Map();
+let networkBrowseChecked = new Set();
+let networkBrowseNotice = "";
+let networkMode = "browse";
+let networkExamIndexes = [];
+let networkExamAnswers = new Map();
+let networkExamSubmitted = false;
 let studyTasks = [];
 let studyIndex = 0;
 
@@ -557,6 +574,221 @@ function setView(view) {
     button.classList.toggle("active", button.dataset.section === selectedSection);
   });
   window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+function validateNetworkBank(value) {
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    throw new Error("Kořen JSONu musí být objekt.");
+  }
+  if (typeof value.title !== "string" || !value.title.trim() || value.title.length > 200) {
+    throw new Error("Pole „title“ musí být text o délce 1 až 200 znaků.");
+  }
+  if (!Array.isArray(value.questions) || value.questions.length === 0 || value.questions.length > 500) {
+    throw new Error("Pole „questions“ musí obsahovat 1 až 500 otázek.");
+  }
+
+  const questions = value.questions.map((question, questionIndex) => {
+    const number = questionIndex + 1;
+    if (!question || typeof question !== "object" || Array.isArray(question)) {
+      throw new Error(`Otázka ${number} musí být objekt.`);
+    }
+    if (typeof question.question !== "string" || !question.question.trim() || question.question.length > 5000) {
+      throw new Error(`Otázka ${number}: „question“ musí být neprázdný text do 5000 znaků.`);
+    }
+    if (!Array.isArray(question.options) || question.options.length < 2 || question.options.length > 20) {
+      throw new Error(`Otázka ${number}: „options“ musí obsahovat 2 až 20 možností.`);
+    }
+    if (question.options.some(option => typeof option !== "string" || !option.trim() || option.length > 2000)) {
+      throw new Error(`Otázka ${number}: každá možnost musí být neprázdný text do 2000 znaků.`);
+    }
+    const rawAnswers = Array.isArray(question.answer) ? question.answer : [question.answer];
+    if (!rawAnswers.length || rawAnswers.some(answer => !Number.isInteger(answer) || answer < 0 || answer >= question.options.length)) {
+      throw new Error(`Otázka ${number}: „answer“ musí být index možnosti nebo pole platných indexů.`);
+    }
+    if (new Set(rawAnswers).size !== rawAnswers.length) {
+      throw new Error(`Otázka ${number}: „answer“ obsahuje duplicitní index.`);
+    }
+    if (question.explanation !== undefined && (typeof question.explanation !== "string" || question.explanation.length > 5000)) {
+      throw new Error(`Otázka ${number}: „explanation“ musí být text do 5000 znaků.`);
+    }
+    return {
+      question: question.question.trim(),
+      options: question.options.map(option => option.trim()),
+      answers: [...rawAnswers].sort((a, b) => a - b),
+      explanation: question.explanation?.trim() || ""
+    };
+  });
+
+  return { title: value.title.trim(), questions };
+}
+
+function importNetworkQuestions() {
+  const source = networkJsonInput.value.trim();
+  networkImportMessage.classList.remove("error");
+  if (!source) {
+    networkImportMessage.textContent = "Nejdřív vlož JSON s otázkami.";
+    networkImportMessage.classList.add("error");
+    return;
+  }
+  if (source.length > 2_000_000) {
+    networkImportMessage.textContent = "JSON je příliš velký. Limit je 2 000 000 znaků.";
+    networkImportMessage.classList.add("error");
+    return;
+  }
+
+  let parsed;
+  try {
+    parsed = JSON.parse(source);
+  } catch (error) {
+    networkImportMessage.textContent = `JSON se nepodařilo načíst: ${error.message}`;
+    networkImportMessage.classList.add("error");
+    return;
+  }
+
+  try {
+    networkBank = validateNetworkBank(parsed);
+  } catch (error) {
+    networkImportMessage.textContent = error.message;
+    networkImportMessage.classList.add("error");
+    return;
+  }
+
+  networkBrowseIndex = 0;
+  networkBrowseAnswers = new Map();
+  networkBrowseChecked = new Set();
+  networkBrowseNotice = "";
+  networkExamIndexes = [];
+  networkExamAnswers = new Map();
+  networkExamSubmitted = false;
+  networkMode = "browse";
+  networkImportPanel.hidden = true;
+  networkBankPanel.hidden = false;
+  document.querySelector("#network-cancel-replace").hidden = true;
+  document.querySelector("#network-exam-result").innerHTML = "";
+  renderNetworkBank();
+}
+
+function answersMatch(selected, expected) {
+  const actual = [...new Set(selected)].sort((a, b) => a - b);
+  return actual.length === expected.length && actual.every((answer, index) => answer === expected[index]);
+}
+
+function formatNetworkAnswers(question, indexes) {
+  return indexes.map(index => escapeHtml(question.options[index])).join(", ");
+}
+
+function renderNetworkBank() {
+  document.querySelector("#network-bank-title").textContent = networkBank.title;
+  document.querySelector("#network-bank-count").textContent = `${networkBank.questions.length} OTÁZEK`;
+  document.querySelectorAll("[data-network-mode]").forEach(button => {
+    const selected = button.dataset.networkMode === networkMode;
+    button.classList.toggle("selected", selected);
+    button.setAttribute("aria-selected", String(selected));
+  });
+
+  networkBrowseView.hidden = networkMode !== "browse";
+  networkExamView.hidden = networkMode !== "exam";
+  if (networkMode === "browse") {
+    renderNetworkBrowseQuestion();
+    return;
+  }
+  networkExamSetup.hidden = networkExamIndexes.length > 0;
+  networkExamSession.hidden = networkExamIndexes.length === 0;
+  if (networkExamIndexes.length) renderNetworkExam();
+}
+
+function renderNetworkBrowseQuestion() {
+  const question = networkBank.questions[networkBrowseIndex];
+  const selected = networkBrowseAnswers.get(networkBrowseIndex) || [];
+  const multiple = question.answers.length > 1;
+  const checked = networkBrowseChecked.has(networkBrowseIndex);
+  const isCorrect = checked && answersMatch(selected, question.answers);
+  document.querySelector("#network-browse-position").textContent = `OTÁZKA ${networkBrowseIndex + 1} / ${networkBank.questions.length} · ${networkBrowseChecked.size} ZKONTROLOVÁNO`;
+  document.querySelector("#network-browse-progress-bar").style.width = `${(networkBrowseIndex + 1) / networkBank.questions.length * 100}%`;
+  document.querySelector("#network-browse-question").innerHTML = `
+    <p class="network-question-number">OTÁZKA ${networkBrowseIndex + 1}${multiple ? " · VYBER VŠECHNY SPRÁVNÉ ODPOVĚDI" : ""}</p>
+    <h2>${escapeHtml(question.question)}</h2>
+    <div class="network-options">${question.options.map((option, optionIndex) => `
+      <label class="network-option">
+        <input type="${multiple ? "checkbox" : "radio"}" name="network-browse-${networkBrowseIndex}" data-network-browse-answer="${optionIndex}" ${selected.includes(optionIndex) ? "checked" : ""}>
+        <span>${escapeHtml(option)}</span>
+      </label>`).join("")}
+    </div>
+    ${networkBrowseNotice ? `<p class="network-feedback error">${escapeHtml(networkBrowseNotice)}</p>` : ""}
+    ${checked ? `<div class="network-feedback ${isCorrect ? "correct" : "incorrect"}">
+      <strong>${isCorrect ? "Správně." : "Ještě ne."}</strong>
+      <p>Správná odpověď: ${formatNetworkAnswers(question, question.answers)}</p>
+      ${question.explanation ? `<p>${escapeHtml(question.explanation)}</p>` : ""}
+    </div>` : ""}`;
+  document.querySelector("[data-network-prev]").disabled = networkBrowseIndex === 0;
+  document.querySelector("[data-network-next]").disabled = networkBrowseIndex === networkBank.questions.length - 1;
+}
+
+function startNetworkExam() {
+  const selectedSize = document.querySelector("#network-exam-size").value;
+  const requestedSize = selectedSize === "all" ? networkBank.questions.length : Number(selectedSize);
+  const size = Math.min(requestedSize, networkBank.questions.length);
+  networkExamIndexes = shuffle(Array.from({ length: networkBank.questions.length }, (_, index) => index)).slice(0, size);
+  networkExamAnswers = new Map();
+  networkExamSubmitted = false;
+  networkExamSetup.hidden = true;
+  networkExamSession.hidden = false;
+  document.querySelector("#network-exam-result").innerHTML = "";
+  renderNetworkExam();
+}
+
+function renderNetworkExamProgress() {
+  const answered = networkExamIndexes.filter(index => (networkExamAnswers.get(index) || []).length).length;
+  document.querySelector("#network-exam-progress").textContent = networkExamSubmitted
+    ? `VYHODNOCENO · ${answered} / ${networkExamIndexes.length} ZODPOVĚZENO`
+    : `${answered} / ${networkExamIndexes.length} ZODPOVĚZENO`;
+  document.querySelector("#network-exam-progress-bar").style.width = `${answered / networkExamIndexes.length * 100}%`;
+}
+
+function renderNetworkExam() {
+  renderNetworkExamProgress();
+  document.querySelector("#network-exam-questions").innerHTML = networkExamIndexes.map((questionIndex, examIndex) => {
+    const question = networkBank.questions[questionIndex];
+    const selected = networkExamAnswers.get(questionIndex) || [];
+    const multiple = question.answers.length > 1;
+    const isCorrect = networkExamSubmitted && answersMatch(selected, question.answers);
+    return `<article class="network-question-card network-exam-question">
+      <p class="network-question-number">OTÁZKA ${examIndex + 1} / ${networkExamIndexes.length}${multiple ? " · VYBER VŠECHNY SPRÁVNÉ ODPOVĚDI" : ""}</p>
+      <h2>${escapeHtml(question.question)}</h2>
+      <div class="network-options">${question.options.map((option, optionIndex) => {
+        const isAnswer = question.answers.includes(optionIndex);
+        const isSelected = selected.includes(optionIndex);
+        const state = networkExamSubmitted && isAnswer ? " is-correct" : networkExamSubmitted && isSelected ? " is-wrong" : "";
+        return `<label class="network-option${state}">
+          <input type="${multiple ? "checkbox" : "radio"}" name="network-exam-${questionIndex}" data-network-exam-question="${questionIndex}" data-network-exam-answer="${optionIndex}" ${isSelected ? "checked" : ""} ${networkExamSubmitted ? "disabled" : ""}>
+          <span>${escapeHtml(option)}</span>
+        </label>`;
+      }).join("")}</div>
+      ${networkExamSubmitted ? `<div class="network-feedback ${isCorrect ? "correct" : "incorrect"}">
+        <strong>${isCorrect ? "Správně." : "Nesprávně."}</strong>
+        <p>Správná odpověď: ${formatNetworkAnswers(question, question.answers)}</p>
+        ${question.explanation ? `<p>${escapeHtml(question.explanation)}</p>` : ""}
+      </div>` : ""}
+    </article>`;
+  }).join("");
+  document.querySelector("#network-exam-submit").hidden = networkExamSubmitted;
+}
+
+function finishNetworkExam() {
+  networkExamSubmitted = true;
+  const correct = networkExamIndexes.filter(index =>
+    answersMatch(networkExamAnswers.get(index) || [], networkBank.questions[index].answers)
+  ).length;
+  const total = networkExamIndexes.length;
+  const percentage = Math.round(correct / total * 100);
+  renderNetworkExam();
+  document.querySelector("#network-exam-result").innerHTML = `
+    <div class="exam-result">
+      <span class="score-number">${percentage} %</span>
+      <h2>Výsledek zkoušky</h2>
+      <p>Správně ${correct} z ${total} otázek. Pod otázkami najdeš správné odpovědi a případná vysvětlení.</p>
+      <button id="network-exam-restart" class="button button-dark" type="button">Zkusit novou zkoušku</button>
+    </div>`;
 }
 
 function startStudy() {
@@ -761,6 +993,50 @@ document.addEventListener("click", event => {
     return setView(section === "economy" ? "home" : section);
   }
 
+  if (event.target.closest("#network-load-json")) return importNetworkQuestions();
+  if (event.target.closest("#network-replace-json")) {
+    networkBankPanel.hidden = true;
+    networkImportPanel.hidden = false;
+    document.querySelector("#network-cancel-replace").hidden = false;
+    networkImportMessage.textContent = "";
+    networkImportMessage.classList.remove("error");
+    networkJsonInput.focus();
+    return;
+  }
+  if (event.target.closest("#network-cancel-replace")) {
+    networkImportPanel.hidden = true;
+    networkBankPanel.hidden = false;
+    document.querySelector("#network-cancel-replace").hidden = true;
+    return;
+  }
+  const networkModeButton = event.target.closest("[data-network-mode]");
+  if (networkModeButton) {
+    networkMode = networkModeButton.dataset.networkMode;
+    return renderNetworkBank();
+  }
+  if (event.target.closest("[data-network-prev]")) {
+    networkBrowseIndex = Math.max(0, networkBrowseIndex - 1);
+    networkBrowseNotice = "";
+    return renderNetworkBrowseQuestion();
+  }
+  if (event.target.closest("[data-network-next]")) {
+    networkBrowseIndex = Math.min(networkBank.questions.length - 1, networkBrowseIndex + 1);
+    networkBrowseNotice = "";
+    return renderNetworkBrowseQuestion();
+  }
+  if (event.target.closest("[data-network-check]")) {
+    const selected = networkBrowseAnswers.get(networkBrowseIndex) || [];
+    if (!selected.length) networkBrowseNotice = "Nejdřív vyber odpověď.";
+    else {
+      networkBrowseChecked.add(networkBrowseIndex);
+      networkBrowseNotice = "";
+    }
+    return renderNetworkBrowseQuestion();
+  }
+  if (event.target.closest("#network-exam-start")) return startNetworkExam();
+  if (event.target.closest("#network-exam-submit")) return finishNetworkExam();
+  if (event.target.closest("#network-exam-restart")) return startNetworkExam();
+
   const exerciseButton = event.target.closest("[data-exercise]");
   if (exerciseButton) return startExercise(Number(exerciseButton.dataset.exercise));
 
@@ -828,6 +1104,42 @@ document.addEventListener("input", event => {
   if (activeView === "exam" && !examSubmitted) updateExamProgress();
 });
 document.addEventListener("change", event => {
+  if (event.target.matches("[data-network-browse-answer]")) {
+    const questionIndex = networkBrowseIndex;
+    const optionIndex = Number(event.target.dataset.networkBrowseAnswer);
+    const question = networkBank.questions[questionIndex];
+    let selected = networkBrowseAnswers.get(questionIndex) || [];
+    if (question.answers.length > 1) {
+      selected = selected.includes(optionIndex)
+        ? selected.filter(index => index !== optionIndex)
+        : [...selected, optionIndex];
+    } else {
+      selected = [optionIndex];
+    }
+    networkBrowseAnswers.set(questionIndex, selected);
+    networkBrowseChecked.delete(questionIndex);
+    networkBrowseNotice = "";
+    const selector = `[data-network-browse-answer="${optionIndex}"]`;
+    renderNetworkBrowseQuestion();
+    document.querySelector(selector)?.focus();
+    return;
+  }
+  if (event.target.matches("[data-network-exam-answer]")) {
+    const questionIndex = Number(event.target.dataset.networkExamQuestion);
+    const optionIndex = Number(event.target.dataset.networkExamAnswer);
+    const question = networkBank.questions[questionIndex];
+    let selected = networkExamAnswers.get(questionIndex) || [];
+    if (question.answers.length > 1) {
+      selected = selected.includes(optionIndex)
+        ? selected.filter(index => index !== optionIndex)
+        : [...selected, optionIndex];
+    } else {
+      selected = [optionIndex];
+    }
+    networkExamAnswers.set(questionIndex, selected);
+    renderNetworkExamProgress();
+    return;
+  }
   if (event.target.matches("#explain-toggle")) {
     explanationsOn = event.target.checked;
     updateToggle();

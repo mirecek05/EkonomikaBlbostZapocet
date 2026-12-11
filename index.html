@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0e1512">
     <title>Studijní trenažér — Ekonomika a počítačové sítě</title>
-    <link rel="stylesheet" href="styles.css?v=4">
+    <link rel="stylesheet" href="styles.css?v=5">
   </head>
   <body>
     <header class="topbar">
@@ -49,9 +49,9 @@
           <button class="portal-card" type="button" data-section="networks">
             <span class="portal-card-icon networks-icon">PS</span>
             <span class="portal-card-copy">
-              <span class="portal-card-label">PŘIPRAVUJE SE</span>
+              <span class="portal-card-label">VLASTNÍ KVÍZY</span>
               <strong>Počítačové sítě</strong>
-              <span>Otázky a kvízy doplníme podle podkladů, které pošleš.</span>
+              <span>Vlož vlastní otázky v JSONu a procvičuj je postupně nebo ve zkoušce.</span>
             </span>
             <span class="portal-card-arrow" aria-hidden="true">→</span>
           </button>
@@ -60,12 +60,91 @@
 
       <section id="networks-view" class="networks-view" hidden>
         <button class="text-button" type="button" data-section="portal">← Studijní rozcestník</button>
-        <div class="networks-placeholder">
-          <p class="eyebrow">DALŠÍ STUDIJNÍ OBLAST</p>
+        <div class="networks-intro">
+          <p class="eyebrow">VLASTNÍ OTÁZKY · LOKÁLNÍ KVÍZ</p>
           <h1>Počítačové sítě</h1>
-          <p>Až pošleš otázky nebo podklady, připravím z nich procvičování a kvízy.</p>
-          <div class="placeholder-status"><span aria-hidden="true"></span> Obsah čeká na tvoje instrukce</div>
+          <p>Vlož svůj JSON a procvičuj otázky postupně nebo si spusť cvičnou zkoušku. Importovaný obsah zůstává v paměti stránky a na server se neodesílá.</p>
         </div>
+        <section id="network-import-panel" class="network-panel">
+          <label for="network-json-input">Otázky ve formátu JSON</label>
+          <p class="network-panel-hint">Podporované jsou otázky s výběrem jedné nebo více správných odpovědí.</p>
+          <textarea id="network-json-input" spellcheck="false" placeholder='{"title":"Moje otázky","questions":[...]}'></textarea>
+          <div id="network-import-message" class="network-import-message" role="status" aria-live="polite"></div>
+          <div class="network-import-actions">
+            <button id="network-load-json" class="button button-accent" type="button">Načíst otázky</button>
+            <button id="network-cancel-replace" class="button button-quiet" type="button" hidden>Pokračovat s načtenými otázkami</button>
+            <details class="network-json-example">
+              <summary>Ukázat formát JSONu</summary>
+              <pre><code>{
+  "title": "Moje otázky z počítačových sítí",
+  "questions": [
+    {
+      "question": "Které adresy se používají při doručování ethernetového rámce v lokální síti?",
+      "options": ["MAC adresy", "URL adresy", "Doménové názvy"],
+      "answer": 0,
+      "explanation": "Ethernetový rámec používá zdrojovou a cílovou MAC adresu."
+    },
+    {
+      "question": "Které dvě vlastnosti má protokol TCP?",
+      "options": ["Navazuje spojení", "Zaručuje doručení", "Nepoužívá čísla portů"],
+      "answer": [0, 1]
+    }
+  ]
+}</code></pre>
+              <p>U jedné správné možnosti je <code>answer</code> číslo; u více správných možností pole čísel. Indexy začínají od nuly. <code>explanation</code> je nepovinné.</p>
+            </details>
+          </div>
+        </section>
+        <section id="network-bank-panel" class="network-bank-panel" hidden>
+          <div class="network-bank-heading">
+            <div>
+              <p id="network-bank-count" class="eyebrow"></p>
+              <h2 id="network-bank-title"></h2>
+            </div>
+            <button id="network-replace-json" class="button button-quiet" type="button">Vložit jiný JSON</button>
+          </div>
+          <div class="network-mode-tabs" role="tablist" aria-label="Režim procvičování">
+            <button type="button" class="selected" data-network-mode="browse" role="tab" aria-selected="true">Procházet otázky</button>
+            <button type="button" data-network-mode="exam" role="tab" aria-selected="false">Cvičná zkouška</button>
+          </div>
+          <div id="network-browse-view">
+            <div class="network-browse-progress">
+              <span id="network-browse-position"></span>
+              <span class="progress-track"><i id="network-browse-progress-bar"></i></span>
+            </div>
+            <article id="network-browse-question" class="network-question-card"></article>
+            <div class="network-question-navigation">
+              <button class="button button-quiet" type="button" data-network-prev>← Předchozí</button>
+              <button class="button button-dark" type="button" data-network-check>Zkontrolovat odpověď</button>
+              <button class="button button-quiet" type="button" data-network-next>Další →</button>
+            </div>
+          </div>
+          <div id="network-exam-view" hidden>
+            <div id="network-exam-setup" class="network-exam-setup">
+              <label for="network-exam-size">Počet náhodně vybraných otázek</label>
+              <div class="network-exam-start">
+                <select id="network-exam-size">
+                  <option value="10">10 otázek</option>
+                  <option value="20">20 otázek</option>
+                  <option value="40" selected>40 otázek</option>
+                  <option value="all">Všechny otázky</option>
+                </select>
+                <button id="network-exam-start" class="button button-accent" type="button">Spustit zkoušku</button>
+              </div>
+            </div>
+            <div id="network-exam-session" hidden>
+              <div class="network-browse-progress">
+                <span id="network-exam-progress"></span>
+                <span class="progress-track"><i id="network-exam-progress-bar"></i></span>
+              </div>
+              <div id="network-exam-questions" class="network-exam-questions"></div>
+              <div class="network-question-navigation">
+                <button id="network-exam-submit" class="button button-accent" type="button">Ukončit a vyhodnotit</button>
+              </div>
+              <div id="network-exam-result" aria-live="polite"></div>
+            </div>
+          </div>
+        </section>
       </section>
 
       <section id="home-view" hidden>
@@ -159,6 +238,6 @@
       </section>
     </main>
     <footer><span>Studijní trenažér</span><span>Funguje offline · bez instalace</span></footer>
-    <script src="app.js?v=4"></script>
+    <script src="app.js?v=5"></script>
   </body>
 </html>
