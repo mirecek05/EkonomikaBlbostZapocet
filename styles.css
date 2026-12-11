@@ -24,11 +24,7 @@ button { cursor: pointer; }
 .brand strong, .brand small { display: block; }
 .brand strong { font: 700 14px "Avenir Next", Avenir, sans-serif; }
 .brand small { margin-top: 2px; color: var(--muted); font-size: 11px; }
-.site-nav { display: flex; align-items: center; gap: 5px; margin-right: auto; }
-.site-nav button { padding: 10px 12px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: 12px; white-space: nowrap; }
-.site-nav button:hover, .site-nav button.active { background: #1c2820; color: var(--green-dark); }
 .topbar-actions { display: flex; gap: 15px; align-items: center; }
-.topbar-actions[hidden] { display: none; }
 .explain-toggle { display: flex; gap: 9px; align-items: center; font-size: 12px; color: var(--muted); cursor: pointer; }
 .explain-toggle strong { font: 500 10px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--green); width: 59px; }
 .explain-toggle input { position: absolute; opacity: 0; }
@@ -48,68 +44,6 @@ button { cursor: pointer; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .button span { margin-left: 12px; font-size: 16px; }
 main { min-height: calc(100vh - 138px); }
-.portal-view { max-width: 1180px; margin: auto; padding: 95px 35px 110px; }
-.portal-intro { max-width: 660px; }
-.portal-intro h1 { margin: 0; font: 800 clamp(40px, 5vw, 62px)/1.07 "Avenir Next", Avenir, sans-serif; letter-spacing: -3.2px; }
-.portal-intro h1 em { color: var(--green); font-style: normal; }
-.portal-intro > p:last-child { max-width: 460px; margin: 18px 0 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
-.portal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 48px; }
-.portal-card { display: flex; align-items: flex-start; gap: 18px; min-height: 190px; padding: 24px; text-align: left; border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(145deg, #1a251e, #141c17); color: var(--ink); transition: transform .18s, border-color .18s, box-shadow .18s; }
-.portal-card:hover { transform: translateY(-4px); border-color: #667d5d; box-shadow: var(--shadow); }
-.portal-card-icon { flex: 0 0 48px; height: 48px; display: grid; place-items: center; border-radius: 14px 14px 14px 5px; background: var(--lime); color: #172016; font: 800 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
-.portal-card-icon.networks-icon { background: #344a59; color: #b7d9e8; }
-.portal-card-copy { display: grid; gap: 10px; padding-top: 2px; }
-.portal-card-label { color: var(--green); font: 500 9px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .8px; }
-.portal-card-copy strong { font: 700 20px "Avenir Next", Avenir, sans-serif; }
-.portal-card-copy > span:last-child { max-width: 350px; color: var(--muted); font-size: 12px; line-height: 1.6; }
-.portal-card-arrow { margin: 2px 0 0 auto; color: var(--green); font-size: 20px; }
-.networks-view { max-width: 1180px; min-height: 550px; margin: auto; padding: 38px 35px 90px; }
-.networks-intro { max-width: 760px; margin: 55px auto 32px; }
-.networks-intro h1 { margin: 0 0 12px; font: 800 38px "Avenir Next", Avenir, sans-serif; letter-spacing: -1.5px; }
-.networks-intro > p:last-child { max-width: 650px; color: var(--muted); font-size: 14px; line-height: 1.7; }
-.network-panel, .network-bank-panel { max-width: 980px; margin: 0 auto; padding: 26px; border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(145deg, #1a251e, #141c17); }
-.network-panel > label, .network-exam-setup > label { display: block; margin-bottom: 8px; font-size: 14px; font-weight: 700; }
-.network-panel-hint { margin-bottom: 12px; color: var(--muted); font-size: 12px; }
-#network-json-input { width: 100%; min-height: 280px; resize: vertical; padding: 14px; border: 1px solid #405044; border-radius: 8px; background: #101713; color: var(--ink); font: 12px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; }
-#network-json-input:focus, .network-exam-start select:focus { outline: 2px solid var(--green); outline-offset: 2px; }
-.network-import-message { min-height: 20px; margin-top: 9px; color: var(--green); font-size: 12px; }
-.network-import-message.error, .network-feedback.error { color: var(--red); }
-.network-import-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
-.network-json-example { flex: 1 1 100%; margin-top: 5px; color: var(--muted); font-size: 12px; }
-.network-json-example summary { width: fit-content; color: var(--green); cursor: pointer; }
-.network-json-example pre { max-height: 320px; overflow: auto; margin: 12px 0; padding: 14px; border: 1px solid var(--line); border-radius: 7px; background: #101713; color: var(--ink); font: 11px/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; overflow-wrap: anywhere; }
-.network-json-example > p { margin: 0; line-height: 1.6; }
-.network-bank-heading { display: flex; justify-content: space-between; align-items: center; gap: 16px; }
-.network-bank-heading .eyebrow { margin-bottom: 6px; }
-.network-bank-heading h2 { margin: 0; font: 700 22px "Avenir Next", Avenir, sans-serif; }
-.network-mode-tabs { display: flex; gap: 6px; margin: 25px 0 18px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
-.network-mode-tabs button { padding: 9px 13px; border: 1px solid transparent; border-radius: 7px; background: transparent; color: var(--muted); font-size: 12px; }
-.network-mode-tabs button.selected { border-color: #405044; background: #26332b; color: var(--green); }
-.network-browse-progress { display: flex; align-items: center; gap: 14px; margin: 18px 0; color: var(--muted); font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; }
-.network-browse-progress > span:first-child { flex: 0 0 auto; }
-.network-question-card { padding: 22px; border: 1px solid var(--line); border-radius: 9px; background: #121a15; }
-.network-question-number { margin: 0 0 10px; color: var(--green); font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .5px; }
-.network-question-card h2 { margin: 0 0 18px; font: 700 18px/1.45 "Avenir Next", Avenir, sans-serif; }
-.network-options { display: grid; gap: 9px; }
-.network-option { display: flex; align-items: flex-start; gap: 11px; padding: 12px 14px; border: 1px solid #303d34; border-radius: 7px; background: #18211b; color: #dce5dc; font-size: 13px; line-height: 1.5; cursor: pointer; }
-.network-option:hover { border-color: #667d5d; }
-.network-option input { flex: 0 0 auto; margin: 3px 0 0; accent-color: var(--green); }
-.network-option.is-correct { border-color: #627c43; background: #1e2d20; }
-.network-option.is-wrong { border-color: #8e5148; background: #30201f; }
-.network-feedback { margin-top: 15px; padding: 13px 15px; border-radius: 7px; background: #1c2820; font-size: 12px; line-height: 1.6; }
-.network-feedback.correct { border: 1px solid #526b3a; color: var(--green); }
-.network-feedback.incorrect { border: 1px solid #73453f; color: #ffc0b7; }
-.network-feedback p { margin: 5px 0 0; color: #c1cec1; }
-.network-question-navigation { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 16px; }
-.network-question-navigation .button { padding: 10px 14px; font-size: 12px; }
-.network-question-navigation button:disabled { opacity: .48; cursor: default; }
-.network-exam-setup { max-width: 520px; padding: 20px; border: 1px solid var(--line); border-radius: 8px; background: #121a15; }
-.network-exam-start { display: flex; flex-wrap: wrap; gap: 10px; }
-.network-exam-start select { min-width: 170px; padding: 10px 12px; border: 1px solid #405044; border-radius: 7px; background: #18211b; color: var(--ink); }
-.network-exam-questions { display: grid; gap: 13px; }
-.network-exam-question h2 { font-size: 16px; }
-#network-exam-result { margin-top: 18px; }
-.network-exam-result .button { margin-top: 14px; }
 .hero { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: center; max-width: 1180px; min-height: 420px; margin: auto; padding: 50px 35px 36px; }
 .hero::before { content: ""; position: absolute; inset: 20px 20px 5px; pointer-events: none; opacity: .16; background-image: radial-gradient(#91a887 1px, transparent 1px); background-size: 19px 19px; mask-image: linear-gradient(90deg, transparent, #000 78%); }
 .hero-copy { position: relative; z-index: 1; }
@@ -246,43 +180,19 @@ footer { display: flex; justify-content: space-between; padding: 20px max(5.5vw,
 
 @media (max-width: 900px) {
   .exercise-grid { grid-template-columns: repeat(3, 1fr); }
-  .portal-view { padding-top: 75px; }
-  .portal-card { padding: 20px; }
   .hero { min-height: 380px; }
   .practice-layout { grid-template-columns: 210px minmax(0, 1fr); }
   .study-layout { grid-template-columns: 235px minmax(0, 1fr); }
 }
 @media (max-width: 650px) {
-  .topbar { height: auto; min-height: 68px; flex-wrap: wrap; gap: 5px 9px; padding: 8px 13px; }
+  .topbar { height: 68px; padding: 0 13px; }
   .brand { gap: 8px; min-width: 0; }
   .brand-mark { width: 35px; height: 35px; }
   .brand strong { font-size: 12px; white-space: nowrap; }
   .brand small { display: none; }
-  .site-nav { gap: 2px; margin-left: auto; }
-  .site-nav button { padding: 8px 7px; font-size: 10px; }
-  .topbar-actions { order: 2; flex: 1 0 100%; justify-content: flex-end; gap: 6px; }
+  .topbar-actions { flex: 0 0 auto; gap: 6px; }
   .explain-toggle > span:first-child, .explain-toggle strong { display: none; }
   .topbar .button { padding: 8px 8px; font-size: 10px; white-space: nowrap; }
-  .portal-view { padding: 60px 20px 70px; }
-  .portal-intro h1 { font-size: 46px; letter-spacing: -2.5px; }
-  .portal-grid { grid-template-columns: 1fr; gap: 10px; margin-top: 30px; }
-  .portal-card { min-height: 150px; padding: 19px; }
-  .portal-card-copy strong { font-size: 18px; }
-  .networks-view { min-height: 470px; padding: 25px 20px 60px; }
-  .networks-intro { margin: 38px 0 23px; }
-  .networks-intro h1 { font-size: 30px; }
-  .network-panel, .network-bank-panel { padding: 17px; }
-  #network-json-input { min-height: 230px; }
-  .network-bank-heading { align-items: flex-start; }
-  .network-bank-heading h2 { font-size: 18px; }
-  .network-bank-heading > .button { padding: 9px 10px; font-size: 10px; }
-  .network-mode-tabs button { padding: 8px 9px; font-size: 10px; }
-  .network-question-card { padding: 16px 13px; }
-  .network-question-card h2 { font-size: 16px; }
-  .network-option { padding: 10px; font-size: 12px; }
-  .network-question-navigation { flex-wrap: wrap; }
-  .network-question-navigation .button { padding: 9px 10px; font-size: 10px; }
-  .network-exam-setup { padding: 15px; }
   .hero { display: block; min-height: 0; padding: 48px 23px 15px; }
   .hero h1 { font-size: 47px; letter-spacing: -2.7px; }
   .hero-description { max-width: 370px; font-size: 13px; }
