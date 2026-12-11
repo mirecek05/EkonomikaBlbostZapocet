@@ -4,16 +4,20 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#0e1512">
-    <title>Podniková ekonomie I — studijní trenažér</title>
-    <link rel="stylesheet" href="styles.css?v=3">
+    <title>Studijní trenažér — Ekonomika a počítačové sítě</title>
+    <link rel="stylesheet" href="styles.css?v=4">
   </head>
   <body>
     <header class="topbar">
       <a class="brand" href="./index.html" aria-label="Návrat na hlavní stránku">
-        <span class="brand-mark">PE</span>
-        <span><strong>Studijní trenažér</strong><small>Podniková ekonomie I</small></span>
+        <span class="brand-mark">ST</span>
+        <span><strong>Studijní trenažér</strong><small>Ekonomika · Počítačové sítě</small></span>
       </a>
-      <div class="topbar-actions">
+      <nav class="site-nav" aria-label="Studijní oblasti">
+        <button type="button" data-section="economy">Ekonomika</button>
+        <button type="button" data-section="networks">Počítačové sítě</button>
+      </nav>
+      <div id="economy-actions" class="topbar-actions">
         <label class="explain-toggle">
           <span>Vysvětlování</span>
           <input id="explain-toggle" type="checkbox" checked>
@@ -26,7 +30,45 @@
     </header>
 
     <main>
-      <section id="home-view">
+      <section id="portal-view" class="portal-view">
+        <div class="portal-intro">
+          <p class="eyebrow"><span class="eyebrow-dot"></span> STUDIJNÍ ROZCESTNÍK</p>
+          <h1>Co se chceš<br><em>učit dnes?</em></h1>
+          <p>Vyber si studijní oblast. Každá má vlastní úlohy a způsob procvičování.</p>
+        </div>
+        <div class="portal-grid">
+          <button class="portal-card" type="button" data-section="economy">
+            <span class="portal-card-icon">EK</span>
+            <span class="portal-card-copy">
+              <span id="economy-summary" class="portal-card-label"></span>
+              <strong>Ekonomika podniku</strong>
+              <span>Rozvaha, výrobní kapacita, kalkulace a nákladové funkce.</span>
+            </span>
+            <span class="portal-card-arrow" aria-hidden="true">→</span>
+          </button>
+          <button class="portal-card" type="button" data-section="networks">
+            <span class="portal-card-icon networks-icon">PS</span>
+            <span class="portal-card-copy">
+              <span class="portal-card-label">PŘIPRAVUJE SE</span>
+              <strong>Počítačové sítě</strong>
+              <span>Otázky a kvízy doplníme podle podkladů, které pošleš.</span>
+            </span>
+            <span class="portal-card-arrow" aria-hidden="true">→</span>
+          </button>
+        </div>
+      </section>
+
+      <section id="networks-view" class="networks-view" hidden>
+        <button class="text-button" type="button" data-section="portal">← Studijní rozcestník</button>
+        <div class="networks-placeholder">
+          <p class="eyebrow">DALŠÍ STUDIJNÍ OBLAST</p>
+          <h1>Počítačové sítě</h1>
+          <p>Až pošleš otázky nebo podklady, připravím z nich procvičování a kvízy.</p>
+          <div class="placeholder-status"><span aria-hidden="true"></span> Obsah čeká na tvoje instrukce</div>
+        </div>
+      </section>
+
+      <section id="home-view" hidden>
         <div class="hero">
           <div class="hero-copy">
             <p class="eyebrow"><span class="eyebrow-dot"></span> PROCVIČUJ. POCHOP. SPOČÍTEJ.</p>
@@ -39,7 +81,7 @@
             <div class="hero-highlights"><span>01 <b>Aktivní řešení</b></span><span>02 <b>Vysvětlené postupy</b></span><span>03 <b>Bez instalace</b></span></div>
           </div>
           <div class="hero-art" aria-hidden="true">
-            <div class="art-card art-card-back"><span>náklady</span><b>FC + VC</b><i>01 / 05</i></div>
+            <div class="art-card art-card-back"><span>náklady</span><b>FC + VC</b><i>02 / 05</i></div>
             <div class="art-card art-card-front"><span class="art-label">BOD ZVRATU</span><div class="chart"><i></i><i></i><i></i><i></i><i></i><b></b></div><strong>Tržby = náklady</strong><small>Každý příklad je další krok.</small></div>
             <span class="art-spark">✳</span>
           </div>
@@ -48,7 +90,7 @@
         <section class="exercise-section" id="exercise-section">
           <div class="section-heading">
             <div><p class="eyebrow">TVŮJ STUDIJNÍ PLÁN</p><h2>Vyber si cvičení</h2></div>
-            <p>5 témat <span>·</span> výpočty, třídění i otázky</p>
+            <p>4 cvičení <span>·</span> výpočty, třídění i otázky</p>
           </div>
           <div id="exercise-cards" class="exercise-grid"></div>
         </section>
@@ -56,7 +98,7 @@
 
       <section id="study-view" class="study-view" hidden>
         <div class="study-heading">
-          <button id="study-back" class="text-button" type="button">← Hlavní stránka</button>
+          <button id="study-back" class="text-button" type="button">← Ekonomika</button>
           <div class="study-title-row">
             <div>
               <p class="eyebrow">PRŮVODCE UČENÍM <span class="eyebrow-dot"></span></p>
@@ -64,7 +106,7 @@
               <p id="study-description" class="practice-description"></p>
             </div>
             <div class="study-progress-card">
-              <strong id="study-progress-label">KROK 01 / 22</strong>
+              <strong id="study-progress-label">KROK 01 / 18</strong>
               <span class="progress-track"><i id="study-progress-bar"></i></span>
               <small>V pořadí projdeme všechna připravená témata.</small>
             </div>
@@ -105,18 +147,18 @@
 
       <section id="exam-view" class="exam-view" hidden>
         <div class="exam-heading">
-          <button id="exam-back" class="text-button" type="button">← Zpět na cvičení</button>
+          <button id="exam-back" class="text-button" type="button">← Ekonomika</button>
           <p class="eyebrow">SIMULACE ZÁPOČTU</p>
           <h1>Cvičný zápočet</h1>
           <p>Jeden úkol z každého cvičení. Vyplň vše a až potom si zobraz výsledek i kompletní postupy.</p>
-          <div class="exam-progress"><span id="exam-progress-label">0 z 5 úloh vyplněno</span><span class="progress-track"><i id="exam-progress-bar"></i></span></div>
+          <div class="exam-progress"><span id="exam-progress-label">0 z 4 úloh vyplněno</span><span class="progress-track"><i id="exam-progress-bar"></i></span></div>
         </div>
         <div id="exam-tasks" class="exam-tasks"></div>
         <div class="exam-submit-wrap"><button id="exam-submit" class="button button-accent" type="button">Vyhodnotit zápočet <span aria-hidden="true">→</span></button></div>
         <div id="exam-result" aria-live="polite"></div>
       </section>
     </main>
-    <footer><span>Podniková ekonomie I</span><span>Funguje offline · bez instalace</span></footer>
-    <script src="app.js?v=3"></script>
+    <footer><span>Studijní trenažér</span><span>Funguje offline · bez instalace</span></footer>
+    <script src="app.js?v=4"></script>
   </body>
 </html>

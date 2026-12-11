@@ -18,13 +18,17 @@
 body { margin: 0; background: radial-gradient(ellipse at 75% -12%, #213126 0, transparent 39%), var(--paper); color: var(--ink); }
 button, input, textarea, select { font: inherit; }
 button { cursor: pointer; }
-.topbar { position: sticky; z-index: 5; top: 0; height: 78px; display: flex; justify-content: space-between; align-items: center; padding: 0 max(5.5vw, 24px); border-bottom: 1px solid var(--line); background: rgb(12 18 15 / 88%); backdrop-filter: blur(18px); }
+.topbar { position: sticky; z-index: 5; top: 0; height: 78px; display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 0 max(5.5vw, 24px); border-bottom: 1px solid var(--line); background: rgb(12 18 15 / 88%); backdrop-filter: blur(18px); }
 .brand { display: flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; }
 .brand-mark { width: 40px; height: 40px; display: grid; place-items: center; color: #172016; background: var(--lime); border-radius: 12px 12px 12px 4px; font: 800 14px "Avenir Next", Avenir, sans-serif; letter-spacing: -.5px; box-shadow: 0 0 24px rgb(210 241 124 / 16%); }
 .brand strong, .brand small { display: block; }
 .brand strong { font: 700 14px "Avenir Next", Avenir, sans-serif; }
 .brand small { margin-top: 2px; color: var(--muted); font-size: 11px; }
+.site-nav { display: flex; align-items: center; gap: 5px; margin-right: auto; }
+.site-nav button { padding: 10px 12px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: 12px; white-space: nowrap; }
+.site-nav button:hover, .site-nav button.active { background: #1c2820; color: var(--green-dark); }
 .topbar-actions { display: flex; gap: 15px; align-items: center; }
+.topbar-actions[hidden] { display: none; }
 .explain-toggle { display: flex; gap: 9px; align-items: center; font-size: 12px; color: var(--muted); cursor: pointer; }
 .explain-toggle strong { font: 500 10px ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--green); width: 59px; }
 .explain-toggle input { position: absolute; opacity: 0; }
@@ -44,6 +48,27 @@ button { cursor: pointer; }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
 .button span { margin-left: 12px; font-size: 16px; }
 main { min-height: calc(100vh - 138px); }
+.portal-view { max-width: 1180px; margin: auto; padding: 95px 35px 110px; }
+.portal-intro { max-width: 660px; }
+.portal-intro h1 { margin: 0; font: 800 clamp(40px, 5vw, 62px)/1.07 "Avenir Next", Avenir, sans-serif; letter-spacing: -3.2px; }
+.portal-intro h1 em { color: var(--green); font-style: normal; }
+.portal-intro > p:last-child { max-width: 460px; margin: 18px 0 0; color: var(--muted); font-size: 14px; line-height: 1.65; }
+.portal-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 48px; }
+.portal-card { display: flex; align-items: flex-start; gap: 18px; min-height: 190px; padding: 24px; text-align: left; border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(145deg, #1a251e, #141c17); color: var(--ink); transition: transform .18s, border-color .18s, box-shadow .18s; }
+.portal-card:hover { transform: translateY(-4px); border-color: #667d5d; box-shadow: var(--shadow); }
+.portal-card-icon { flex: 0 0 48px; height: 48px; display: grid; place-items: center; border-radius: 14px 14px 14px 5px; background: var(--lime); color: #172016; font: 800 13px ui-monospace, SFMono-Regular, Menlo, monospace; }
+.portal-card-icon.networks-icon { background: #344a59; color: #b7d9e8; }
+.portal-card-copy { display: grid; gap: 10px; padding-top: 2px; }
+.portal-card-label { color: var(--green); font: 500 9px ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .8px; }
+.portal-card-copy strong { font: 700 20px "Avenir Next", Avenir, sans-serif; }
+.portal-card-copy > span:last-child { max-width: 350px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+.portal-card-arrow { margin: 2px 0 0 auto; color: var(--green); font-size: 20px; }
+.networks-view { max-width: 1180px; min-height: 550px; margin: auto; padding: 38px 35px 90px; }
+.networks-placeholder { max-width: 680px; margin: 85px auto 0; padding: 38px; border: 1px solid var(--line); border-radius: 12px; background: linear-gradient(145deg, #1a251e, #141c17); }
+.networks-placeholder h1 { margin: 0 0 12px; font: 800 38px "Avenir Next", Avenir, sans-serif; letter-spacing: -1.5px; }
+.networks-placeholder > p:not(.eyebrow) { max-width: 500px; color: var(--muted); font-size: 14px; line-height: 1.7; }
+.placeholder-status { display: flex; align-items: center; gap: 9px; margin-top: 28px; color: #aab9ad; font-size: 11px; }
+.placeholder-status span { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px rgb(180 212 118 / 45%); }
 .hero { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: center; max-width: 1180px; min-height: 420px; margin: auto; padding: 50px 35px 36px; }
 .hero::before { content: ""; position: absolute; inset: 20px 20px 5px; pointer-events: none; opacity: .16; background-image: radial-gradient(#91a887 1px, transparent 1px); background-size: 19px 19px; mask-image: linear-gradient(90deg, transparent, #000 78%); }
 .hero-copy { position: relative; z-index: 1; }
@@ -78,7 +103,7 @@ h1, h2, p { margin-top: 0; }
 .section-heading h2 { margin: 0; font: 700 24px "Avenir Next", Avenir, sans-serif; letter-spacing: -.8px; }
 .section-heading > p { margin: 0 0 3px; color: var(--muted); font-size: 12px; }
 .section-heading > p span { padding: 0 5px; color: #59685d; }
-.exercise-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
+.exercise-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
 .exercise-card { position: relative; min-height: 172px; padding: 17px 17px 15px; text-align: left; border: 1px solid var(--line); border-radius: 10px; background: linear-gradient(145deg, #1a251e, #141c17); color: var(--ink); transition: transform .18s, box-shadow .18s, border-color .18s; }
 .exercise-card:hover { transform: translateY(-4px); border-color: #667d5d; box-shadow: var(--shadow); }
 .exercise-card .number { display: flex; justify-content: space-between; color: #87958a; font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
@@ -180,19 +205,31 @@ footer { display: flex; justify-content: space-between; padding: 20px max(5.5vw,
 
 @media (max-width: 900px) {
   .exercise-grid { grid-template-columns: repeat(3, 1fr); }
+  .portal-view { padding-top: 75px; }
+  .portal-card { padding: 20px; }
   .hero { min-height: 380px; }
   .practice-layout { grid-template-columns: 210px minmax(0, 1fr); }
   .study-layout { grid-template-columns: 235px minmax(0, 1fr); }
 }
 @media (max-width: 650px) {
-  .topbar { height: 68px; padding: 0 13px; }
+  .topbar { height: auto; min-height: 68px; flex-wrap: wrap; gap: 5px 9px; padding: 8px 13px; }
   .brand { gap: 8px; min-width: 0; }
   .brand-mark { width: 35px; height: 35px; }
   .brand strong { font-size: 12px; white-space: nowrap; }
   .brand small { display: none; }
-  .topbar-actions { flex: 0 0 auto; gap: 6px; }
+  .site-nav { gap: 2px; margin-left: auto; }
+  .site-nav button { padding: 8px 7px; font-size: 10px; }
+  .topbar-actions { order: 2; flex: 1 0 100%; justify-content: flex-end; gap: 6px; }
   .explain-toggle > span:first-child, .explain-toggle strong { display: none; }
   .topbar .button { padding: 8px 8px; font-size: 10px; white-space: nowrap; }
+  .portal-view { padding: 60px 20px 70px; }
+  .portal-intro h1 { font-size: 46px; letter-spacing: -2.5px; }
+  .portal-grid { grid-template-columns: 1fr; gap: 10px; margin-top: 30px; }
+  .portal-card { min-height: 150px; padding: 19px; }
+  .portal-card-copy strong { font-size: 18px; }
+  .networks-view { min-height: 470px; padding: 25px 20px 60px; }
+  .networks-placeholder { margin-top: 55px; padding: 25px 20px; }
+  .networks-placeholder h1 { font-size: 30px; }
   .hero { display: block; min-height: 0; padding: 48px 23px 15px; }
   .hero h1 { font-size: 47px; letter-spacing: -2.7px; }
   .hero-description { max-width: 370px; font-size: 13px; }

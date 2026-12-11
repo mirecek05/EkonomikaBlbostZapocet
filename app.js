@@ -1,12 +1,10 @@
 const exerciseInfo = [
-  { title: "Podnik a jeho okolí", subtitle: "Případová studie Alza.cz", icon: "◌", description: "Vnější prostředí podniku, zájmové skupiny a životní cyklus." },
-  { title: "Rozvaha podniku", subtitle: "Majetek a zdroje", icon: "▤", description: "Aktiva, pasiva, bilanční rovnice a změny v rozvaze." },
-  { title: "Výrobní kapacita", subtitle: "Využití a produktivita", icon: "◫", description: "Časový fond, kapacita výroby a její využití." },
-  { title: "Kalkulace nákladů", subtitle: "Úplné i neúplné náklady", icon: "∑", description: "Režie, kalkulační jednice, příspěvek na úhradu a hrubé rozpětí." },
-  { title: "Nákladové funkce", subtitle: "Bod zvratu", icon: "⌁", description: "Fixní a variabilní náklady, bod zvratu a bezpečnostní koeficient." }
+  { number: 2, title: "Rozvaha podniku", subtitle: "Majetek a zdroje", icon: "▤", description: "Aktiva, pasiva, bilanční rovnice a změny v rozvaze." },
+  { number: 3, title: "Výrobní kapacita", subtitle: "Využití a produktivita", icon: "◫", description: "Časový fond, kapacita výroby a její využití." },
+  { number: 4, title: "Kalkulace nákladů", subtitle: "Úplné i neúplné náklady", icon: "∑", description: "Režie, kalkulační jednice, příspěvek na úhradu a hrubé rozpětí." },
+  { number: 5, title: "Nákladové funkce", subtitle: "Bod zvratu", icon: "⌁", description: "Fixní a variabilní náklady, bod zvratu a bezpečnostní koeficient." }
 ];
 
-const categoryOptions = ["Makrookolí", "Mikrookolí", "Vnitřní prostředí"];
 const round = (n, digits = 2) => Number(n.toFixed(digits));
 const fmt = (n, digits = 2) => new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: digits }).format(n);
 const randomInt = (min, max, step = 1) => min + Math.floor(Math.random() * ((max - min) / step + 1)) * step;
@@ -21,47 +19,6 @@ const shuffle = items => {
   return shuffledItems;
 };
 const exerciseCountLabel = count => `${count} ${count === 1 ? "úloha" : count < 5 ? "úlohy" : "úloh"}`;
-
-function environmentTask(isNew) {
-  const sourceItems = [
-    ["Změna zákonů pro internetový prodej", "Makrookolí", "Legislativa je součástí politicko-právního makrookolí."],
-    ["Dodavatel elektroniky", "Mikrookolí", "Dodavatelé jsou konkrétní skupinou v mikrookolí."],
-    ["Zaměstnanci Alzy", "Vnitřní prostředí", "Zaměstnanci jsou vnitřním faktorem podniku."],
-    ["Konkurence v e-commerce", "Mikrookolí", "Konkurenti působí v bezprostředním tržním okolí."],
-    ["Rozvoj digitálních technologií", "Makrookolí", "Technologické změny tvoří část makrookolí."]
-  ];
-  const generatedGroups = [
-    [
-      ["Nové pravidlo ochrany osobních údajů", "Makrookolí", "Právní a politické podmínky působí na všechny podniky."],
-      ["Růst úrokových sazeb", "Makrookolí", "Vývoj úrokových sazeb je součástí ekonomického makrookolí."]
-    ],
-    [
-      ["Dodavatel balicích materiálů", "Mikrookolí", "Dodavatel je konkrétní partner v bezprostředním okolí."],
-      ["Zájem zákazníků o výdejní boxy", "Mikrookolí", "Zákazníci a jejich preference patří do mikrookolí."]
-    ],
-    [
-      ["Zaměstnanci e-shopu", "Vnitřní prostředí", "Pracovníci jsou součástí samotného podniku."],
-      ["Firemní kultura skladu", "Vnitřní prostředí", "Firemní kultura vzniká uvnitř podniku."]
-    ],
-    [
-      ["Rozvoj automatizace skladů", "Makrookolí", "Technologický vývoj je součástí makrookolí."],
-      ["Zpřísnění pravidel pro obaly", "Makrookolí", "Právní předpisy patří do makrookolí."]
-    ],
-    [
-      ["Konkurent otevřel novou prodejnu", "Mikrookolí", "Konkurence působí v bezprostředním tržním okolí."],
-      ["Nový dopravce pro doručování", "Mikrookolí", "Dopravce je konkrétní obchodní partner."]
-    ]
-  ];
-  const generatedItems = generatedGroups.map(group => group[randomInt(0, group.length - 1)]);
-  const items = isNew ? shuffle(generatedItems) : sourceItems;
-  return {
-    title: "Roztřiď faktory podnikatelského prostředí",
-    tag: "TŘÍDĚNÍ",
-    intro: "U každé položky vyber, zda patří do makrookolí, mikrookolí, nebo vnitřního prostředí podniku.",
-    fields: items.map(([name, answer, why]) => ({ ...choiceField(name, answer, categoryOptions), feedback: why })),
-    solution: "Makrookolí působí na podnik z širšího prostředí (například legislativa nebo technologie). Mikrookolí tvoří konkrétní tržní partneři, zákazníci a konkurenti. Vnitřní prostředí zahrnuje zdroje a lidi uvnitř podniku."
-  };
-}
 
 function capitalTask(isNew) {
   const shares = isNew ? randomInt(20000, 80000, 10000) : 100000;
@@ -279,66 +236,6 @@ function technologyTask(isNew) {
       choiceField("Levnější technologie při výrobě nad bodem rovnosti", "Technologie 2", ["Technologie 1", "Technologie 2"])
     ],
     solution: `Bod rovnosti: ${fmt(fixed1, 0)} + ${fmt(variable1, 0)}q = ${fmt(fixed2, 0)} + ${fmt(variable2, 0)}q.\n(${fmt(variable1 - variable2, 0)})q = ${fmt(fixed2 - fixed1, 0)}, tedy q = ${fmt(threshold)} ks. Pod bodem rovnosti je výhodnější technologie 1, protože má nižší fixní náklady. Nad bodem rovnosti je výhodnější technologie 2, protože její variabilní náklady na kus jsou nižší.`
-  };
-}
-
-function stakeholderSortTask(isNew) {
-  const sourceItems = [
-    ["Zaměstnanci podniku", "Vnitřní skupina"],
-    ["Dodavatelé surovin", "Tržní okolí"],
-    ["Zákazníci", "Tržní okolí"],
-    ["Stát a zákonodárci", "Širší okolí"],
-    ["Firemní kultura", "Vnitřní skupina"]
-  ];
-  const generatedItems = [
-    ["Vlastníci podniku", "Vnitřní skupina"],
-    ["Konkurenti", "Tržní okolí"],
-    ["Banky a věřitelé", "Tržní okolí"],
-    ["Vývoj technologií", "Širší okolí"],
-    ["Zaměstnanci skladu", "Vnitřní skupina"]
-  ];
-  const items = isNew ? shuffle(generatedItems) : sourceItems;
-  const options = ["Vnitřní skupina", "Tržní okolí", "Širší okolí"];
-  return {
-    title: "Roztřiď zájmové skupiny podniku",
-    tag: "TŘÍDĚNÍ",
-    intro: "U každé položky urči, zda jde o vnitřní skupinu podniku, konkrétní skupinu z tržního okolí, nebo širší vliv z makrookolí.",
-    fields: items.map(([name, answer]) => choiceField(name, answer, options)),
-    solution: "Vnitřní skupiny jsou součástí podniku (například zaměstnanci a vlastníci). Tržní okolí tvoří konkrétní partneři, zákazníci, konkurenti a věřitelé. Širší okolí představují obecné vlivy, například technologie, legislativa nebo ekonomická situace."
-  };
-}
-
-function lifecycleDecisionTask(isNew) {
-  const cases = [
-    {
-      situation: "Podnik právě získal první zákazníky, rozšiřuje tým a rychle zvyšuje prodej.",
-      answer: "Růst",
-      advice: "V růstové fázi je důležité zvládat rozšiřování kapacit a udržet kvalitu."
-    },
-    {
-      situation: "Firma má stabilní podíl na trhu, ustálené procesy a vysoké tržby, které už rostou pomaleji.",
-      answer: "Zralost",
-      advice: "Ve zralosti podnik chrání svou pozici, zvyšuje efektivnost a hledá inovace."
-    },
-    {
-      situation: "Zakladatelé ověřují podnikatelský nápad, připravují první nabídku a teprve hledají zákazníky.",
-      answer: "Vznik",
-      advice: "Ve fázi vzniku je klíčové ověřit poptávku, zajistit zdroje a získat první zákazníky."
-    },
-    {
-      situation: "Prodeje několik let klesají, produkt zastarává a firma ztrácí zákazníky ve prospěch konkurence.",
-      answer: "Úpadek nebo obnova",
-      advice: "Podnik musí rozhodnout, zda nabídku inovuje a obnoví, nebo řízeně omezí činnost."
-    }
-  ];
-  const item = isNew ? cases[randomInt(0, cases.length - 1)] : cases[0];
-  const options = ["Vznik", "Růst", "Zralost", "Úpadek nebo obnova"];
-  return {
-    title: "Urči fázi životního cyklu podniku",
-    tag: "APLIKACE",
-    intro: `${item.situation} V jaké fázi životního cyklu se podnik nachází?`,
-    fields: [choiceField("Fáze životního cyklu", item.answer, options)],
-    solution: `${item.advice} Zvolené zařazení: ${item.answer}.`
   };
 }
 
@@ -565,20 +462,6 @@ function productCostFunctionTask(isNew) {
 
 const banks = [
   [
-    { title: "Tři vrstvy okolí podniku", build: environmentTask, exam: true },
-    { title: "Zájmové skupiny a životní cyklus", build: isNew => ({
-      title: "Alza.cz: zájmové skupiny a životní cyklus",
-      tag: "PŘÍPADOVÁ STUDIE",
-      intro: isNew
-        ? "Představ si rostoucí český e-shop s elektronikou. Uveď alespoň tři zájmové skupiny, které na něj působí, a vysvětli jejich vliv. Poté navrhni fázi životního cyklu podniku a zdůvodni ji."
-        : "Odpověz vlastními slovy: uveď alespoň tři zájmové skupiny spojené s Alza.cz a vysvětli, jak mohou ovlivnit podnik. Poté pojmenuj fázi životního cyklu, ve které se podnik nachází, a zdůvodni ji.",
-      fields: [{ label: "Tvoje odpověď", kind: "text", answer: "" }],
-      solution: "Mezi zájmové skupiny patří například zákazníci, zaměstnanci, vlastníci, dodavatelé, věřitelé, stát a místní komunity. Ovlivňují podnik poptávkou, prací, kapitálem, dodávkami, regulací či reputací. U životního cyklu uvažuj vznik, růst, stabilizaci/zralost a případnou obnovu nebo úpadek. Alza je etablovaný podnik s dlouhodobým působením a rozsáhlou nabídkou; při zdůvodnění zvaž její růst, inovace a reakce na změny trhu."
-    }), exam: false },
-    { title: "Zájmové skupiny", build: stakeholderSortTask, exam: false },
-    { title: "Životní cyklus podniku", build: lifecycleDecisionTask, exam: false }
-  ],
-  [
     { title: "Základní kapitál a ážio", build: capitalTask, exam: true },
     { title: "Doplň rozvahu", build: balanceTask, exam: false },
     { title: "Změny v rozvaze", build: ledgerTask, exam: false },
@@ -616,7 +499,7 @@ let selectedExercise = 0;
 let selectedTask = 0;
 let generated = false;
 let explanationsOn = true;
-let activeView = "home";
+let activeView = "portal";
 let currentTasks = [];
 let examTasks = [];
 let examSubmitted = false;
@@ -627,9 +510,12 @@ const checked = new Set();
 const openedHelp = new Set();
 
 const homeView = document.querySelector("#home-view");
+const portalView = document.querySelector("#portal-view");
+const networksView = document.querySelector("#networks-view");
 const practiceView = document.querySelector("#practice-view");
 const examView = document.querySelector("#exam-view");
 const studyView = document.querySelector("#study-view");
+const economyActions = document.querySelector("#economy-actions");
 const exerciseCards = document.querySelector("#exercise-cards");
 let studyTasks = [];
 let studyIndex = 0;
@@ -643,20 +529,33 @@ function currentKey(exerciseIndex, taskIndex, isGenerated) {
   return `practice-${exerciseIndex}-${taskIndex}-${isGenerated ? "new" : "source"}`;
 }
 
+function exerciseNumber(index) {
+  return String(exerciseInfo[index].number).padStart(2, "0");
+}
+
 function renderExerciseCards() {
   exerciseCards.innerHTML = exerciseInfo.map((ex, index) => `
     <button class="exercise-card" type="button" data-exercise="${index}">
-      <span class="number"><span>CV. 0${index + 1}</span><span class="card-icon" aria-hidden="true">${ex.icon}</span></span>
+      <span class="number"><span>CV. ${exerciseNumber(index)}</span><span class="card-icon" aria-hidden="true">${ex.icon}</span></span>
       <h3>${ex.title}</h3><p>${ex.subtitle}</p><small class="task-count">${exerciseCountLabel(banks[index].length)}</small><span class="card-arrow" aria-hidden="true">↗</span>
     </button>`).join("");
+  const taskTotal = banks.reduce((total, bank) => total + bank.length, 0);
+  document.querySelector("#economy-summary").textContent = `${banks.length} cvičení · ${taskTotal} úloh`;
 }
 
 function setView(view) {
   activeView = view;
+  portalView.hidden = view !== "portal";
+  networksView.hidden = view !== "networks";
   homeView.hidden = view !== "home";
   practiceView.hidden = view !== "practice";
   examView.hidden = view !== "exam";
   studyView.hidden = view !== "study";
+  economyActions.hidden = view === "portal" || view === "networks";
+  const selectedSection = ["home", "practice", "exam", "study"].includes(view) ? "economy" : view;
+  document.querySelectorAll(".site-nav [data-section]").forEach(button => {
+    button.classList.toggle("active", button.dataset.section === selectedSection);
+  });
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -676,7 +575,7 @@ function renderStudy() {
   const exercise = exerciseInfo[task.exerciseIndex];
   const currentStep = studyIndex + 1;
   document.querySelector("#study-title").textContent = task.title;
-  document.querySelector("#study-description").textContent = `Cvičení 0${task.exerciseIndex + 1} · ${exercise.title} — ${exercise.description}`;
+  document.querySelector("#study-description").textContent = `Cvičení ${exerciseNumber(task.exerciseIndex)} · ${exercise.title} — ${exercise.description}`;
   document.querySelector("#study-progress-label").textContent = `KROK ${String(currentStep).padStart(2, "0")} / ${studyTasks.length}`;
   document.querySelector("#study-progress-bar").style.width = `${currentStep / studyTasks.length * 100}%`;
   document.querySelector("#study-outline-count").textContent = `${studyTasks.length} kroků`;
@@ -684,7 +583,7 @@ function renderStudy() {
   let step = 0;
   document.querySelector("#study-nav").innerHTML = banks.map((bank, exerciseIndex) => `
     <div class="study-nav-group">
-      <span class="study-nav-label">CVIČENÍ 0${exerciseIndex + 1}</span>
+      <span class="study-nav-label">CVIČENÍ ${exerciseNumber(exerciseIndex)}</span>
       ${bank.map((item, taskIndex) => {
         const index = step++;
         const active = index === studyIndex;
@@ -709,7 +608,7 @@ function startExercise(index) {
   selectedTask = 0;
   generated = false;
   currentTasks = banks[index].map((_, i) => makeTask(index, i, false, currentKey(index, i, false)));
-  document.querySelector("#practice-eyebrow").textContent = `CVIČENÍ 0${index + 1}`;
+  document.querySelector("#practice-eyebrow").textContent = `CVIČENÍ ${exerciseNumber(index)}`;
   document.querySelector("#practice-title").textContent = exerciseInfo[index].title;
   document.querySelector("#practice-description").textContent = exerciseInfo[index].description;
   renderPractice();
@@ -765,7 +664,7 @@ function taskMarkup(task, inExam = false, inStudy = false) {
   const isChecked = checked.has(task.key);
   const showSolution = openedHelp.has(task.key) || (explanationsOn && isChecked) || (inExam && examSubmitted);
   return `<article class="task-panel ${inExam ? "exam-task" : ""}" data-task-panel="${task.key}">
-    <div class="task-meta"><span class="task-tag">${task.tag}</span>${inExam || inStudy ? `<span class="task-tag">CVIČENÍ 0${task.exerciseIndex + 1}</span>` : ""}</div>
+    <div class="task-meta"><span class="task-tag">${task.tag}</span>${inExam || inStudy ? `<span class="task-tag">CVIČENÍ ${exerciseNumber(task.exerciseIndex)}</span>` : ""}</div>
     <h2>${escapeHtml(task.title)}</h2>
     <p class="task-intro">${escapeHtml(task.intro)}</p>
     <div class="field-list">${task.fields.map((field, index) => fieldMarkup(field, task, index, isChecked)).join("")}</div>
@@ -818,8 +717,8 @@ function startExam() {
 
 function updateExamProgress() {
   const complete = examTasks.filter(task => (answers.get(task.key) || []).some(value => String(value).trim() !== "")).length;
-  document.querySelector("#exam-progress-label").textContent = `${complete} z 5 úloh vyplněno`;
-  document.querySelector("#exam-progress-bar").style.width = `${complete / 5 * 100}%`;
+  document.querySelector("#exam-progress-label").textContent = `${complete} z ${examTasks.length} úloh vyplněno`;
+  document.querySelector("#exam-progress-bar").style.width = `${complete / examTasks.length * 100}%`;
 }
 
 function evaluateExam() {
@@ -853,7 +752,13 @@ function updateToggle() {
 document.addEventListener("click", event => {
   if (event.target.closest(".brand")) {
     event.preventDefault();
-    return setView("home");
+    return setView("portal");
+  }
+
+  const sectionButton = event.target.closest("[data-section]");
+  if (sectionButton) {
+    const section = sectionButton.dataset.section;
+    return setView(section === "economy" ? "home" : section);
   }
 
   const exerciseButton = event.target.closest("[data-exercise]");
@@ -930,3 +835,4 @@ document.addEventListener("change", event => {
 });
 
 renderExerciseCards();
+setView("portal");
